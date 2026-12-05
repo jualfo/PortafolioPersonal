@@ -49,12 +49,13 @@ function ensure_client_logos(): void
     if ((int)val("SELECT value FROM settings WHERE name = 'client_logos'") >= CLIENT_LOGOS_VERSION) {
         return;
     }
+    // Los archivos que ya estén en uploads/ se asignan siempre; las descargas se reintentan cada 15 min
     $last = (int)val("SELECT value FROM settings WHERE name = 'client_logos_try2'");
-    if ($last && time() - $last < 900) {
-        return;
+    $canDownload = !$last || time() - $last >= 900;
+    if ($canDownload) {
+        q("DELETE FROM settings WHERE name = 'client_logos_try2'");
+        q('INSERT INTO settings (name, value) VALUES (?, ?)', ['client_logos_try2', (string)time()]);
     }
-    q("DELETE FROM settings WHERE name = 'client_logos_try2'");
-    q('INSERT INTO settings (name, value) VALUES (?, ?)', ['client_logos_try2', (string)time()]);
 
     $dir = ROOT . '/uploads';
     if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
@@ -79,7 +80,7 @@ function ensure_client_logos(): void
                     $path = $try;
                     break;
                 }
-                if (empty($src['same'])) {
+                if (empty($src['same']) && $canDownload) {
                     $data = client_logo_build($src);
                     if ($data !== null && @file_put_contents($try, $data)) {
                         $path = $try;
