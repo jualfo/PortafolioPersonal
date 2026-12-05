@@ -50,7 +50,7 @@ function table_exists(string $table): bool
     }
 }
 
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 
 /**
  * Instala o actualiza la base de datos automáticamente.
@@ -97,6 +97,11 @@ function ensure_schema(): void
         }
         run_sql_file('migrate_v4.sql');
         set_schema_version(4);
+    }
+    if ($v < 5) {
+        // El logo muestra el nombre completo
+        q("UPDATE settings SET value = 'Julio Jiménez' WHERE name = 'logo_text' AND value = 'Julio'");
+        set_schema_version(5);
     }
 }
 

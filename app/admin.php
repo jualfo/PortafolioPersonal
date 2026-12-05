@@ -444,7 +444,8 @@ function settings_fields(): array
         ['Identidad', [
             ['name', 'Nombre corto', 'text', 'Se usa en títulos y en el logo. Ej.: Julio Jiménez'],
             ['full_name', 'Nombre completo', 'text', 'Para Google y el pie de página.'],
-            ['logo_text', 'Texto del logo', 'text', ''],
+            ['logo_text', 'Nombre en el logo', 'text', 'Ej.: Julio Jiménez'],
+            ['tagline', 'Línea bajo el nombre del logo', 'textarea', 'Se muestra en letra pequeña debajo del nombre, en el menú y el pie.'],
             ['role', 'Profesión', 'text', ''],
             ['photo', 'Foto de perfil', 'image', 'Vertical y de buena calidad (mín. 800 × 1100 px). Se muestra en la portada y en "Sobre mí".'],
             ['years', 'Años de experiencia', 'text', 'Ej.: 10+'],

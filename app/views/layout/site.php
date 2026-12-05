@@ -1,6 +1,8 @@
 <?php
 $siteName = setting('name');
 $logo = setting('logo_text');
+$tagline = setting('tagline');
+$taglineParts = array_values(array_filter(array_map('trim', explode('|', $tagline)), 'strlen'));
 $isHome = !empty($isHome);
 // En la portada el menú hace scroll suave a cada sección; en las demás páginas lleva a la portada y luego a la sección.
 $h = $isHome ? '' : url('/');
@@ -62,7 +64,7 @@ $wa = preg_replace('/\D/', '', setting('whatsapp'));
 <a class="skip" href="#main">Saltar al contenido</a>
 <header class="site-header">
   <div class="wrap header-row">
-    <a class="logo" href="<?= url('/') ?>" aria-label="<?= e($siteName) ?>, ir al inicio"><img class="logo-mark" src="<?= asset('img/logo/logo-jj-app.svg') ?>" alt="Logo JJ de <?= e($siteName) ?>" width="42" height="42"><span><?= e($logo) ?><span class="dot">.</span></span></a>
+    <a class="logo" href="<?= url('/') ?>" aria-label="<?= e($siteName) ?>, ir al inicio"><img class="logo-mark" src="<?= asset('img/logo/logo-jj-app.svg') ?>" alt="Logo JJ de <?= e($siteName) ?>" width="44" height="44"><span class="brand-text"><span class="logo-name"><?= e($logo) ?></span><?php if ($tagline !== ''): ?><span class="logo-tagline"><?php foreach ($taglineParts as $tp): ?><span><?= e($tp) ?></span><?php endforeach; ?></span><?php endif; ?></span></a>
     <nav class="main-nav" id="main-nav" aria-label="Principal">
       <?php foreach ($nav as [$label, $href, $key]):
           $active = !$isHome && $key === $section; ?>
@@ -90,7 +92,7 @@ $wa = preg_replace('/\D/', '', setting('whatsapp'));
     </div>
     <div class="footer-cols">
       <div class="footer-about">
-        <a class="logo logo-dark" href="<?= url('/') ?>" aria-label="<?= e($siteName) ?>, ir al inicio"><span class="logo-mark"><img src="<?= asset('img/logo/logo-jj.svg') ?>" alt="Logo JJ de <?= e($siteName) ?>" width="30" height="30"></span><?= e($logo) ?>.</a>
+        <a class="logo logo-dark" href="<?= url('/') ?>" aria-label="<?= e($siteName) ?>, ir al inicio"><span class="logo-mark"><img src="<?= asset('img/logo/logo-jj.svg') ?>" alt="Logo JJ de <?= e($siteName) ?>" width="30" height="30"></span><span class="brand-text"><span class="logo-name"><?= e($logo) ?></span><?php if ($tagline !== ''): ?><span class="logo-tagline"><?php foreach ($taglineParts as $tp): ?><span><?= e($tp) ?></span><?php endforeach; ?></span><?php endif; ?></span></a>
         <p>Desarrollo web, aplicaciones móviles, sistemas CRM y ERP, e-commerce e infraestructura IT en Santo Domingo, República Dominicana.</p>
         <?php if ($socials): ?>
         <div class="socials">

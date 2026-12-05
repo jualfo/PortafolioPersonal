@@ -12,7 +12,8 @@ function settings_defaults(): array
     return [
         'name'      => 'Julio Jiménez',
         'full_name' => 'Julio Alfonso Jiménez Salazar',
-        'logo_text' => 'Julio',
+        'logo_text' => 'Julio Jiménez',
+        'tagline'   => 'Digital Ecosystems & CRM Solutions Architect | Full-Stack Engineering, E-commerce & Sales Optimization',
         'role'      => 'Programador web, apps e infraestructura IT',
         'headline'  => 'programador web y de apps en República Dominicana',
         'lead'      => 'Desarrollo plataformas web, aplicaciones móviles y sistemas a la medida (CRM, ERP y e-commerce), y administro la infraestructura que los mantiene en línea. Más de 10 años creando soluciones escalables y seguras.',
