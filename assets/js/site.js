@@ -71,6 +71,66 @@
     Object.keys(links).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
   }
 
+
+  // ===== Animaciones al hacer scroll =====
+  // [data-stagger="tipo"]: cada hijo aparece con ese efecto, uno tras otro (data-step = ms entre cada uno)
+  document.querySelectorAll('[data-stagger]').forEach(function (box) {
+    var type = box.getAttribute('data-stagger');
+    var step = parseInt(box.getAttribute('data-step') || '100', 10);
+    Array.prototype.forEach.call(box.children, function (el, i) {
+      if (el.hasAttribute('data-reveal') || el.classList.contains('hp') || el.type === 'hidden') return;
+      el.setAttribute('data-reveal', type);
+      el.style.setProperty('--d', (i * step) + 'ms');
+    });
+  });
+  document.querySelectorAll('[data-stagger-rows]').forEach(function (card) {
+    card.querySelectorAll('.timeline-row').forEach(function (row, i) { row.style.setProperty('--d', (250 + i * 110) + 'ms'); });
+  });
+
+  function countUp(el) {
+    var target = parseFloat(el.getAttribute('data-count'));
+    var prefix = el.getAttribute('data-prefix') || '';
+    if (reduce || isNaN(target)) return;
+    var start = null, dur = 1400;
+    function tick(t) {
+      if (!start) start = t;
+      var p = Math.min(1, (t - start) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = prefix + Math.round(target * eased);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    el.textContent = prefix + '0';
+    requestAnimationFrame(tick);
+  }
+
+  var revealEls = document.querySelectorAll('[data-reveal], [data-stagger-rows]');
+  if (!('IntersectionObserver' in window) || reduce) {
+    revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+  } else {
+    // Los efectos con recorte (clip/curtain) ocultan el área del elemento, así que se vigila su contenedor
+    var watch = new Map();
+    function show(el) {
+      el.classList.add('is-visible');
+      el.querySelectorAll('[data-count]').forEach(countUp);
+      if (el.hasAttribute('data-count')) countUp(el);
+    }
+    var ro = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        (watch.get(en.target) || []).forEach(show);
+        ro.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    revealEls.forEach(function (el) {
+      var clipped = /^(clip|curtain)$/.test(el.getAttribute('data-reveal') || '');
+      var target = clipped && el.parentElement ? el.parentElement : el;
+      if (!watch.has(target)) { watch.set(target, []); ro.observe(target); }
+      watch.get(target).push(el);
+    });
+    // Seguridad: si algo quedó oculto (p. ej. al imprimir o con anclas), se muestra
+    window.addEventListener('beforeprint', function () { revealEls.forEach(function (el) { el.classList.add('is-visible'); }); });
+  }
+
   // Carrusel de testimonios
   document.querySelectorAll('[data-slider]').forEach(function (box) {
     var slides = Array.prototype.slice.call(box.querySelectorAll('.slide'));

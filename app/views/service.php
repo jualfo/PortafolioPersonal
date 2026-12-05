@@ -2,7 +2,7 @@
 <?= view('partials/page-hero', ['heading' => hl($s['title']), 'crumbs' => [['Servicios', url('servicios')], [$s['title'], null]]]) ?>
 
 <section class="section wrap detail-layout">
-  <aside class="sidebar">
+  <aside class="sidebar" data-reveal="slide-right">
     <div class="card side-menu">
       <p class="side-title">Mis servicios</p>
       <?php foreach ($services as $sv): ?>
@@ -17,18 +17,18 @@
   </aside>
 
   <article class="detail-main">
-    <?= picture($s['image'], $s['title'], 'detail-img', 'Imagen del servicio', 1600, 900, false) ?>
+    <div class="reveal-box" data-reveal="curtain"><?= picture($s['image'], $s['title'], 'detail-img', 'Imagen del servicio', 1600, 900, false) ?></div>
     <div class="rich"><?= format_text($s['intro']) ?></div>
 
     <?php if ($s['why_title'] || $s['why_text'] || $s['bullets']): ?>
-      <div class="detail-block">
+      <div class="detail-block" data-reveal="fade-up">
         <h2><?= hl((string)$s['why_title']) ?></h2>
         <?php if ($s['why_text']): ?><p class="muted"><?= e($s['why_text']) ?></p><?php endif; ?>
         <?php if (lines($s['bullets'])): ?>
-          <ul class="check-list"><?php foreach (lines($s['bullets']) as $b): ?><li><?= icon('check', 20) ?><?= e($b) ?></li><?php endforeach; ?></ul>
+          <ul class="check-list" data-stagger="pop" data-step="80"><?php foreach (lines($s['bullets']) as $b): ?><li><?= icon('check', 20) ?><?= e($b) ?></li><?php endforeach; ?></ul>
         <?php endif; ?>
         <?php if (pairs($s['features'])): ?>
-          <div class="card feature-row">
+          <div class="card feature-row" data-reveal="zoom">
             <?php foreach (pairs($s['features']) as [$t, $d]): ?>
               <div class="feature"><span class="icon-box sm"><?= icon($s['icon'], 22) ?></span><div><p class="feature-title"><?= e($t) ?></p><?php if ($d): ?><p><?= e($d) ?></p><?php endif; ?></div></div>
             <?php endforeach; ?>
@@ -38,7 +38,7 @@
     <?php endif; ?>
 
     <?php if ($s['stats_title'] || pairs($s['stats'])): ?>
-      <div class="detail-block">
+      <div class="detail-block" data-reveal="fade-up">
         <h2><?= hl((string)$s['stats_title'], 1) ?></h2>
         <?php if ($s['stats_text']): ?><p class="muted"><?= e($s['stats_text']) ?></p><?php endif; ?>
         <div class="stats-row">
@@ -53,10 +53,10 @@
     <?php endif; ?>
 
     <?php if (pairs($s['process'])): ?>
-      <div class="detail-block">
+      <div class="detail-block" data-reveal="fade-up">
         <h2>Proceso para un <span class="g">resultado impecable</span></h2>
         <p class="muted">Un proceso ordenado, con comunicación constante y mejoras en cada etapa.</p>
-        <div class="steps">
+        <div class="steps" data-stagger="flip" data-step="130">
           <?php foreach (pairs($s['process']) as $i => [$t, $d]): ?>
             <div class="card step"><span class="step-n" aria-hidden="true"><?= sprintf('%02d', $i + 1) ?></span><p class="step-title"><?= e($t) ?></p><p class="muted"><?= e($d) ?></p></div>
           <?php endforeach; ?>
@@ -65,7 +65,7 @@
     <?php endif; ?>
 
     <?php if (pairs($s['faqs'])): ?>
-      <div class="detail-block">
+      <div class="detail-block" data-reveal="fade-up">
         <h2>Preguntas <span class="g">frecuentes</span></h2>
         <?= view('partials/faq', ['faqs' => pairs($s['faqs'])]) ?>
       </div>

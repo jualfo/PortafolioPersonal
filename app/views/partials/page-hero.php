@@ -1,6 +1,6 @@
 <section class="page-hero<?= !empty($heroClass) ? ' ' . e($heroClass) : '' ?>">
   <div class="wrap">
-    <h1><?= $heading ?></h1>
+    <h1 data-reveal="clip"><?= $heading ?></h1>
     <nav class="crumbs" aria-label="Ruta">
       <a href="<?= url('/') ?>">Inicio</a>
       <?php foreach ($crumbs as [$label, $href]): ?>

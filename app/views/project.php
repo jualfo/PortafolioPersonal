@@ -1,6 +1,6 @@
 <?= view('partials/page-hero', ['heading' => hl($p['title']), 'crumbs' => [['Portafolio', url('portafolio')], [$p['title'], null]]]) ?>
 <section class="section wrap detail-layout">
-  <aside class="sidebar">
+  <aside class="sidebar" data-reveal="slide-right">
     <div class="card info-card">
       <p class="side-title">Detalles del proyecto</p>
       <?php if ($p['client_name']): ?><div><span>Cliente</span><strong><?= e($p['client_name']) ?></strong></div><?php endif; ?>

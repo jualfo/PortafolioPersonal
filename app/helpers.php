@@ -390,6 +390,8 @@ function icon(string $name, int $size = 24, string $extra = ''): string
         'github'         => '<path d="M9 19c-4 1.3-4-2-6-2.5M15 22v-3.5a3 3 0 00-.9-2.4c3-.3 6-1.5 6-6.6a5 5 0 00-1.4-3.6 4.7 4.7 0 00-.1-3.5s-1.1-.3-3.6 1.4a12.4 12.4 0 00-6.5 0C6 2.1 4.9 2.4 4.9 2.4a4.7 4.7 0 00-.1 3.5A5 5 0 003.4 9.5c0 5.1 3 6.3 6 6.6a3 3 0 00-.9 2.4V22"/>',
     ];
     $path = $p[$name] ?? $p['spark'];
+    // pathLength permite animar el trazo (dibujarse) en cualquier forma
+    $path = preg_replace('/<(path|rect|circle|ellipse)\b/', '<$1 pathLength="100"', $path);
     return '<svg class="ic ' . e($extra) . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path . '</svg>';
 }
 

@@ -411,3 +411,68 @@ p { margin: 0; }
 .main-nav a { padding: 10px 12px; }
 @media (max-width: 1100px) { .lockup { height: 50px; } }
 @media (max-width: 640px) { .lockup { height: 44px; } .logo-dark .lockup { height: 56px; } }
+
+/* ============ Animaciones al hacer scroll (distintas por sección) ============ */
+html.js [data-reveal] {
+  opacity: 0;
+  transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1), filter .9s ease, clip-path 1.1s cubic-bezier(.77,0,.18,1);
+  transition-delay: var(--d, 0ms);
+  will-change: opacity, transform;
+}
+html.js [data-reveal="fade"]        { transform: none; }
+html.js [data-reveal="fade-up"]     { transform: translateY(46px); }
+html.js [data-reveal="fade-left"]   { transform: translateX(-60px); }
+html.js [data-reveal="fade-right"]  { transform: translateX(60px); }
+html.js [data-reveal="slide-left"]  { transform: translateX(90px); }
+html.js [data-reveal="slide-right"] { transform: translateX(-90px); }
+html.js [data-reveal="zoom"]        { transform: scale(.86); }
+html.js [data-reveal="rise-zoom"]   { transform: translateY(60px) scale(.9); }
+html.js [data-reveal="pop"]         { transform: scale(.55); transition-timing-function: cubic-bezier(.34,1.56,.64,1); }
+html.js [data-reveal="flip"]        { transform: perspective(900px) rotateX(38deg) translateY(40px); transform-origin: 50% 100%; }
+html.js [data-reveal="tilt"]        { transform: translateY(60px) rotate(4deg); transform-origin: 0 100%; }
+html.js [data-reveal="swing"]       { transform: perspective(800px) rotateY(-35deg); transform-origin: 0 50%; }
+html.js [data-reveal="spin-in"]     { transform: rotate(-25deg) scale(.8); }
+html.js [data-reveal="blur"]        { filter: blur(16px); transform: scale(1.04); }
+html.js [data-reveal="clip"]        { opacity: 1; clip-path: inset(0 100% 0 0); }
+html.js [data-reveal="curtain"]     { opacity: 1; clip-path: inset(100% 0 0 0 round 24px); }
+html.js [data-reveal].is-visible { opacity: 1; transform: none; filter: none; clip-path: inset(0 0 0 0 round 0); }
+html.js [data-reveal="curtain"].is-visible { clip-path: inset(0 0 0 0 round 24px); }
+.reveal-box { border-radius: 24px; overflow: hidden; }
+.reveal-box img { transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
+html.js .reveal-box:not(.is-visible) img { transform: scale(1.18); }
+/* Filas de la trayectoria: entran una tras otra */
+html.js [data-stagger-rows] .timeline-row { opacity: 0; transform: translateX(-18px); transition: opacity .6s ease, transform .6s ease; transition-delay: var(--d, 0ms); }
+html.js [data-stagger-rows].is-visible .timeline-row { opacity: 1; transform: none; }
+/* Anillo de la foto: gira al aparecer */
+html.js [data-reveal="spin-in"] .ring { transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
+html.js [data-reveal="spin-in"]:not(.is-visible) .ring { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal], html.js [data-stagger-rows] .timeline-row { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; transition: none !important; }
+}
+
+/* ============ Iconos de servicios: animación distinta al pasar el cursor ============ */
+.icon-box { transition: background .35s, color .35s, transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .35s; }
+.icon-box .ic { overflow: visible; }
+.service-card:hover .icon-box, .service-card:focus-visible .icon-box { background: linear-gradient(135deg, var(--mint), var(--lime)); color: var(--bg); border-color: transparent; transform: translateY(-4px) rotate(-6deg); box-shadow: 0 12px 28px rgba(107,253,217,.25); }
+.round-arrow { transition: transform .45s cubic-bezier(.34,1.56,.64,1); }
+.service-card:hover .round-arrow { transform: rotate(45deg) scale(1.1); }
+/* Código: el trazo se dibuja */
+.service-card:hover [data-icon="code"] .ic * { stroke-dasharray: 100; animation: ic-draw 1s ease forwards; }
+/* App móvil: vibra como una notificación */
+.service-card:hover [data-icon="phone-app"] .ic { animation: ic-ring .8s ease; transform-origin: 50% 80%; }
+/* CRM y ERP (capas): las capas rebotan */
+.service-card:hover [data-icon="layers"] .ic, .service-card:hover [data-icon="users"] .ic { animation: ic-bounce .9s cubic-bezier(.34,1.56,.64,1); }
+/* Tienda: el carrito avanza y regresa */
+.service-card:hover [data-icon="cart"] .ic { animation: ic-roll .9s ease-in-out; }
+/* Servidores: luces que parpadean */
+.service-card:hover [data-icon="server"] .ic { animation: ic-blink .9s steps(2, jump-none) 2; }
+/* Consultoría (pulso): latido continuo dibujándose */
+.service-card:hover [data-icon="pulse"] .ic * { stroke-dasharray: 100; animation: ic-draw 1.2s linear infinite; }
+.service-card:hover [data-icon="database"] .ic { animation: ic-spin .9s ease; }
+@keyframes ic-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes ic-ring { 0%,100% { transform: rotate(0); } 15% { transform: rotate(-14deg); } 30% { transform: rotate(12deg); } 45% { transform: rotate(-9deg); } 60% { transform: rotate(6deg); } 75% { transform: rotate(-3deg); } }
+@keyframes ic-bounce { 0% { transform: translateY(0); } 30% { transform: translateY(-7px) scaleY(1.05); } 55% { transform: translateY(2px) scaleY(.95); } 75% { transform: translateY(-2px); } 100% { transform: translateY(0); } }
+@keyframes ic-roll { 0% { transform: translateX(0); } 40% { transform: translateX(7px) rotate(4deg); } 60% { transform: translateX(7px) rotate(-2deg); } 100% { transform: translateX(0); } }
+@keyframes ic-blink { 0% { opacity: 1; } 50% { opacity: .35; } 100% { opacity: 1; } }
+@keyframes ic-spin { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
+@media (prefers-reduced-motion: reduce) { .service-card .icon-box, .service-card .icon-box .ic, .service-card .icon-box .ic * { animation: none !important; } }

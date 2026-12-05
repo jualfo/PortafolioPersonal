@@ -1,4 +1,4 @@
-<div class="card-grid">
+<div class="card-grid" data-stagger="<?= e($anim ?? 'fade-up') ?>" data-step="120">
   <?php foreach ($posts as $p): ?>
     <article class="post-card">
       <a href="<?= url('blog/' . $p['slug']) ?>" tabindex="-1" aria-hidden="true"><?= picture($p['image'], $p['title'], 'post-img', 'Imagen del artículo', 900, 600) ?></a>
