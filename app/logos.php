@@ -18,8 +18,15 @@ function client_logo_sources(): array
             'isotype' => ['file' => 'client-ism-isotipo.png', 'url' => 'https://group-ism.com/wp-content/uploads/2023/05/favicon.png', 'trim' => true],
         ],
         'CEDIMAT' => [
-            'logo' => ['file' => 'client-cedimat.png', 'url' => 'https://cedimat.com/wp-content/uploads/2023/04/LOGO-CEDIMAT-CON-PLAZA_editable-011.png', 'trim' => true],
-            'isotype' => ['file' => 'client-cedimat-isotipo.png', 'url' => 'https://cedimat.com/wp-content/uploads/2023/04/LOGO-CEDIMAT-CON-PLAZA_editable-011.png', 'crop_x' => [80, 310], 'trim' => true],
+            // Vector oficial (web de CEDIMAT); si no responde, el PNG oficial de cedimat.com
+            'logo' => [
+                ['file' => 'client-cedimat.svg', 'url' => 'https://beta.cedimat.com/wp-content/uploads/2026/07/LOGO-CEDIMAT-Editable-1.svg', 'svg_viewbox' => '95 120 1780 489'],
+                ['file' => 'client-cedimat.png', 'url' => 'https://cedimat.com/wp-content/uploads/2023/04/LOGO-CEDIMAT-CON-PLAZA_editable-011.png', 'trim' => true],
+            ],
+            'isotype' => [
+                ['file' => 'client-cedimat-isotipo.svg', 'url' => 'https://beta.cedimat.com/wp-content/uploads/2026/07/LOGO-CEDIMAT-Editable-1.svg', 'svg_viewbox' => '95 120 640 489'],
+                ['file' => 'client-cedimat-isotipo.png', 'url' => 'https://cedimat.com/wp-content/uploads/2023/04/LOGO-CEDIMAT-CON-PLAZA_editable-011.png', 'crop_x' => [80, 310], 'trim' => true],
+            ],
         ],
         'Gander Corporation' => [
             'logo' => ['file' => 'client-gander.svg', 'asset' => 'img/clients/gander.svg'],
@@ -42,12 +49,12 @@ function ensure_client_logos(): void
     if ((int)val("SELECT value FROM settings WHERE name = 'client_logos'") >= CLIENT_LOGOS_VERSION) {
         return;
     }
-    $last = (int)val("SELECT value FROM settings WHERE name = 'client_logos_try'");
+    $last = (int)val("SELECT value FROM settings WHERE name = 'client_logos_try2'");
     if ($last && time() - $last < 900) {
         return;
     }
-    q("DELETE FROM settings WHERE name = 'client_logos_try'");
-    q('INSERT INTO settings (name, value) VALUES (?, ?)', ['client_logos_try', (string)time()]);
+    q("DELETE FROM settings WHERE name = 'client_logos_try2'");
+    q('INSERT INTO settings (name, value) VALUES (?, ?)', ['client_logos_try2', (string)time()]);
 
     $dir = ROOT . '/uploads';
     if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
@@ -63,24 +70,32 @@ function ensure_client_logos(): void
             if (!empty($client[$col])) {
                 continue;
             }
-            $src = $kinds[$col];
-            $path = $dir . '/' . $src['file'];
-            if (!is_file($path) && empty($src['same'])) {
-                $data = client_logo_build($src);
-                if ($data === null || !@file_put_contents($path, $data)) {
-                    $complete = false;
-                    continue;
+            // Cada logo puede tener varias fuentes: se usa la primera que funcione
+            $options = isset($kinds[$col]['file']) ? [$kinds[$col]] : $kinds[$col];
+            $path = null;
+            foreach ($options as $src) {
+                $try = $dir . '/' . $src['file'];
+                if (is_file($try)) {
+                    $path = $try;
+                    break;
+                }
+                if (empty($src['same'])) {
+                    $data = client_logo_build($src);
+                    if ($data !== null && @file_put_contents($try, $data)) {
+                        $path = $try;
+                        break;
+                    }
                 }
             }
-            if (is_file($path)) {
-                q("UPDATE clients SET $col = ? WHERE id = ?", [$src['file'], $client['id']]);
+            if ($path) {
+                q("UPDATE clients SET $col = ? WHERE id = ?", [basename($path), $client['id']]);
             } else {
                 $complete = false;
             }
         }
     }
     if ($complete) {
-        q("DELETE FROM settings WHERE name IN ('client_logos', 'client_logos_try')");
+        q("DELETE FROM settings WHERE name IN ('client_logos', 'client_logos_try2')");
         q('INSERT INTO settings (name, value) VALUES (?, ?)', ['client_logos', (string)CLIENT_LOGOS_VERSION]);
     }
 }
@@ -96,7 +111,7 @@ function client_logo_build(array $src): ?string
         return null;
     }
     if (str_ends_with($src['file'], '.svg')) {
-        if (!str_contains($data, '<svg') || preg_match('/<script|\bon\w+\s*=|javascript:/i', $data)) {
+        if (!str_contains($data, '<svg') || preg_match('/<script|<foreignObject|\son\w+\s*=|javascript:/i', $data)) {
             return null;
         }
         if (!empty($src['svg_viewbox'])) {
@@ -144,7 +159,9 @@ function client_logo_download(string $url): ?string
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
             CURLOPT_TIMEOUT => 10, CURLOPT_CONNECTTIMEOUT => 4,
-            CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; PortafolioJulio/1.0)',
+            CURLOPT_USERAGENT => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+            CURLOPT_HTTPHEADER => ['Accept: image/avif,image/webp,image/svg+xml,image/*,*/*;q=0.8', 'Accept-Language: es-DO,es;q=0.9'],
+            CURLOPT_ENCODING => '',
         ]);
         $data = curl_exec($ch);
         $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200;
