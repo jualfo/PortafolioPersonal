@@ -12,7 +12,7 @@
 <div class="marquee" aria-hidden="true">
   <div class="marquee-track">
     <?php for ($i = 0; $i < 2; $i++): ?>
-      <span>✦ DESARROLLO WEB</span><span>✦ DISEÑO DE APPS</span><span>✦ SISTEMAS UI/UX</span><span>✦ IDENTIDAD DE MARCA</span><span>✦ TIENDAS EN LÍNEA</span>
+      <span>✦ DESARROLLO WEB</span><span>✦ APPS MÓVILES</span><span>✦ SISTEMAS CRM</span><span>✦ SISTEMAS ERP</span><span>✦ E-COMMERCE</span><span>✦ SERVIDORES Y DNS</span>
     <?php endfor; ?>
   </div>
 </div>

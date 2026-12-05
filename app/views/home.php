@@ -1,35 +1,63 @@
 <?php
-$first = explode(' ', (string)cfg('site.name'))[0];
-$photo = is_file(ROOT . '/assets/img/perfil.jpg') ? asset('img/perfil.jpg') : null;
-$photoHtml = fn(string $cls, string $label) => $photo
-    ? '<img class="' . $cls . '" src="' . e($photo) . '" alt="' . e(cfg('site.name')) . '">'
-    : '<div class="ph ' . $cls . '" role="img" aria-label="' . e($label) . '">' . icon('user', 64) . '<span>' . e($label) . '</span></div>';
-$tools = [['Figma', 'Diseño de interfaces', '97%', 'Fg', '#1E1E1E'], ['PHP y MySQL', 'Backend y bases de datos', '95%', 'Php', '#4F5B93'], ['JavaScript', 'Interacción y front-end', '92%', 'JS', '#8A7A00'], ['WordPress', 'Sitios administrables', '94%', 'WP', '#21759B'], ['Photoshop', 'Edición de imágenes', '89%', 'Ps', '#0A3D66'], ['Next.js', 'Aplicaciones web', '88%', 'Nx', '#000000']];
+$first = explode(' ', setting('name'))[0];
+$photo = profile_photo();
+$heroCustom = setting('photo') !== '';
+$tools = [
+    ['PHP', 'Backend y aplicaciones web', 'Backend', 'PHP', '#4F5B93'],
+    ['JavaScript', 'Interacción y frontend', 'Frontend', 'JS', '#8A7A00'],
+    ['React', 'Interfaces web modernas', 'Frontend', 'Re', '#087EA4'],
+    ['Ionic', 'Apps híbridas Android e iOS', 'Móvil', 'Io', '#3171E0'],
+    ['MariaDB / MySQL', 'Diseño y administración de bases de datos', 'Datos', 'DB', '#00618A'],
+    ['APIs REST', 'Integraciones seguras entre sistemas', 'Integración', 'API', '#5A3E99'],
+    ['WordPress', 'Sitios administrables y e-commerce', 'CMS', 'WP', '#21759B'],
+    ['Tailwind CSS', 'Maquetación responsive', 'Frontend', 'Tw', '#0E7490'],
+    ['cPanel / WHM', 'Servidores, DNS, SSL y correo', 'Infraestructura', 'cP', '#B4471B'],
+];
+$work = [
+    ['CEDIMAT', 'Desarrollador web y de apps', '2026 – Hoy'],
+    ['Grupo Saavedra · H&D Marketing', 'Programador web, marketing y TI', '2018 – 2024'],
+    ['Grupo ISM · Kola Real', 'Programador web y desarrollador de apps', '2018'],
+    ['Creativa', 'Programador web', '2017'],
+    ['J2 Group', 'Desarrollador web y soporte IT', '2014 – 2017'],
+    ['Orange Dominicana', 'Soporte técnico especializado', '2011 – 2014'],
+];
+$edu = [
+    ['INTEC', 'Ingeniería en Sistemas (en curso)', '2018 – Hoy'],
+    ['Universidad O&M', 'Lic. en Administración de Empresas (en curso)', '2024 – Hoy'],
+    ['Next U', 'Ionic, web, JavaScript, PHP, Big Data y SEO', 'Técnico'],
+    ['Udemy', 'WordPress Pro, PHP y CSS', 'Técnico'],
+    ['INFOTEP', 'Soporte técnico y redes', '2010'],
+    ['Academia Militar del Caribe', 'Bachillerato', '2010 – 2013'],
+];
 $faqs = [
-    ['¿Cuánto tarda un proyecto en completarse?', 'Depende del alcance: un sitio informativo suele tomar de 3 a 6 semanas; un producto más complejo, algunos meses. Te doy un calendario claro desde el inicio.'],
-    ['¿Cómo es tu proceso de trabajo?', 'Tiene tres etapas: descubrimiento, diseño y entrega. Primero reúno los detalles de tu proyecto, tus metas y tu público. Luego creo wireframes y prototipos para validar la dirección antes de desarrollar.'],
-    ['¿Puedo pedir cambios cuando el proyecto esté terminado?', 'Sí. Cada proyecto incluye rondas de revisión, y después puedes contratar soporte mensual para ajustes y mejoras.'],
-    ['¿Trabajas con startups o negocios pequeños?', 'Claro. Adapto el alcance a la etapa de cada negocio, desde emprendedores hasta empresas establecidas.'],
-    ['¿Qué necesitas de mí para empezar?', 'Una conversación inicial sobre tus objetivos, tu marca y referencias que te gusten. Con eso preparo la propuesta.'],
+    ['¿Cuánto tarda un proyecto de desarrollo?', 'Un sitio corporativo suele tomar de 3 a 6 semanas. Una app, un CRM o un ERP se desarrollan por etapas: la primera versión útil suele estar lista en uno a tres meses según el alcance.'],
+    ['¿Cómo es tu proceso de trabajo?', 'Tres etapas: análisis, desarrollo y publicación. Primero entiendo tus procesos y objetivos, luego desarrollo por módulos con avances que puedes probar, y al final publico, capacito a tu equipo y doy soporte.'],
+    ['¿Desarrollas sistemas a medida como CRM o ERP?', 'Sí. Desarrollo sistemas web a la medida de tu operación: clientes y ventas (CRM), inventario y facturación (ERP), portales internos e integraciones con tus sistemas actuales.'],
+    ['¿Te encargas del servidor, el dominio y el SSL?', 'Sí. Administro servidores cPanel/WHM y VPS, configuro DNS, certificados SSL, correo y respaldos.'],
+    ['¿Ofreces mantenimiento después de publicar?', 'Sí. Ofrezco mantenimiento evolutivo: mejoras, actualizaciones de seguridad, respaldos y soporte técnico.'],
 ];
 ?>
 <section class="hero wrap" id="inicio">
   <div class="hero-text">
-    <p class="eyebrow">Tu visión, mi experiencia</p>
-    <h1><span class="g">Soy <?= e($first) ?>,</span> <?= e(cfg('site.headline', 'desarrollador web en República Dominicana')) ?></h1>
-    <p class="lead">Diseño y desarrollo productos digitales intuitivos y centrados en las personas, donde la función y la estética trabajan juntas para crear experiencias fluidas.</p>
+    <p class="eyebrow">Desarrollo web, apps e infraestructura IT</p>
+    <h1><span class="g">Soy <?= e($first) ?>,</span> <?= e(setting('headline')) ?></h1>
+    <p class="lead"><?= e(setting('lead')) ?></p>
     <div class="hero-actions">
-      <a class="btn" href="#contacto">Empezar</a>
-      <a class="play-link" href="<?= url('portafolio') ?>"><span class="play-ring"><?= icon('play', 16) ?></span>Ver mi trabajo</a>
+      <a class="btn" href="#contacto">Cotiza tu proyecto</a>
+      <a class="play-link" href="#portafolio"><span class="play-ring"><?= icon('play', 16) ?></span>Ver mi trabajo</a>
     </div>
   </div>
   <div class="hero-visual">
     <div class="hero-blob" aria-hidden="true"></div>
-    <?= $photoHtml('hero-photo', 'Tu foto aquí') ?>
-    <div class="badge-years"><strong><?= e(cfg('site.years')) ?></strong><span>Años de<br>experiencia</span></div>
+    <?php if ($heroCustom && $photo): ?>
+      <img class="hero-photo" src="<?= e($photo) ?>" alt="<?= e(setting('full_name')) ?>, <?= e(mb_strtolower(setting('role'))) ?>" width="380" height="560" fetchpriority="high">
+    <?php else: ?>
+      <?= picture('stock:1498050108023-c5249f4df085', 'Portátil con código en pantalla sobre un escritorio de desarrollo', 'hero-photo', '', 760, 1120, false) ?>
+    <?php endif; ?>
+    <div class="badge-years"><strong><?= e(setting('years')) ?></strong><span>Años de<br>experiencia</span></div>
     <div class="badge-clients">
-      <h3>Clientes reales</h3>
-      <div class="avatars"><span></span><span></span><span></span><span></span><span class="plus">+<?= max(0, $clientCount) ?></span></div>
+      <p class="badge-title">Empresas que confían</p>
+      <div class="avatars" aria-hidden="true"><span></span><span></span><span></span><span></span><span class="plus">+<?= max(0, $clientCount) ?></span></div>
     </div>
   </div>
 </section>
@@ -37,15 +65,15 @@ $faqs = [
 <div class="marquee" aria-hidden="true">
   <div class="marquee-track">
     <?php for ($i = 0; $i < 2; $i++): ?>
-      <span>✦ DESARROLLO WEB</span><span>✦ DISEÑO DE APPS</span><span>✦ SISTEMAS UI/UX</span><span>✦ IDENTIDAD DE MARCA</span><span>✦ TIENDAS EN LÍNEA</span>
+      <span>✦ DESARROLLO WEB</span><span>✦ APPS MÓVILES</span><span>✦ SISTEMAS CRM</span><span>✦ SISTEMAS ERP</span><span>✦ E-COMMERCE</span><span>✦ SERVIDORES Y DNS</span>
     <?php endfor; ?>
   </div>
 </div>
 
-<section class="section wrap" id="servicios">
+<section class="section wrap" id="servicios" aria-labelledby="t-servicios">
   <div class="split-head">
-    <div><p class="eyebrow">Mi especialidad</p><h2>Servicios innovadores de <span class="g">diseño y desarrollo</span></h2></div>
-    <div><p class="muted">Ofrezco servicios a la medida para ayudarte a crear productos y experiencias digitales excepcionales.</p><a class="btn" href="<?= url('servicios') ?>">Ver todos los servicios</a></div>
+    <div><p class="eyebrow">Servicios</p><h2 id="t-servicios">Soluciones de desarrollo <span class="g">a la medida</span></h2></div>
+    <div><p class="muted">Desde sitios web y apps hasta sistemas CRM y ERP: tecnología pensada para la forma en que trabaja tu empresa.</p><a class="btn" href="<?= url('servicios') ?>">Ver todos los servicios</a></div>
   </div>
   <div class="service-grid">
     <?php foreach ($services as $s): ?>
@@ -55,79 +83,85 @@ $faqs = [
       </a>
     <?php endforeach; ?>
   </div>
-  <p class="center-note">Eleva tu marca con soluciones creativas. <a href="#contacto">¡Hagamos realidad tu visión hoy!</a></p>
+  <p class="center-note">¿Tienes un proceso que quieres automatizar? <a href="#contacto">Hablemos de tu proyecto</a></p>
 </section>
 
-<section class="section wrap about" id="sobre">
-  <div class="about-photo"><div class="ring"><?= $photoHtml('about-img', 'Tu foto aquí') ?></div></div>
+<section class="section wrap about" id="sobre" aria-labelledby="t-sobre">
+  <div class="about-photo"><div class="ring">
+    <?php if ($photo): ?><img class="about-img" src="<?= e($photo) ?>" alt="Foto de <?= e(setting('full_name')) ?>" width="480" height="480" loading="lazy" decoding="async"><?php else: ?><div class="ph about-img"><?= icon('user', 64) ?></div><?php endif; ?>
+  </div></div>
   <div class="stack">
     <p class="eyebrow">Sobre mí</p>
-    <h2>¿Quién es <span class="g"><?= e(cfg('site.name')) ?>?</span></h2>
-    <p class="quote">“Ayudo a los negocios a crecer con diseño web creativo y soluciones de desarrollo.”</p>
-    <p class="muted">Soy <?= e(mb_strtolower((string)cfg('site.role'))) ?>, apasionado por convertir ideas en experiencias digitales que funcionan, con amor por la creatividad y atención meticulosa al detalle.</p>
+    <h2 id="t-sobre">¿Quién es <span class="g"><?= e(setting('name')) ?>?</span></h2>
+    <p class="quote">“Desarrollo soluciones escalables, seguras y de alta disponibilidad para que la tecnología trabaje a favor de tu negocio.”</p>
+    <p class="muted"><?= e(setting('about')) ?></p>
     <div class="about-row">
       <div class="stack">
-        <div class="contact-line"><?= icon('mail', 30) ?><div><h3>Escríbeme</h3><a href="mailto:<?= e(cfg('site.email')) ?>"><?= e(cfg('site.email')) ?></a></div></div>
-        <div class="contact-line"><?= icon('phone', 30) ?><div><h3>Teléfono</h3><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', (string)cfg('site.phone'))) ?>"><?= e(cfg('site.phone')) ?></a></div></div>
+        <div class="contact-line"><?= icon('mail', 30) ?><div><p class="cl-label">Escríbeme</p><a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></div></div>
+        <div class="contact-line"><?= icon('phone', 30) ?><div><p class="cl-label">Teléfono</p><a href="<?= e(phone_href(setting('phone'))) ?>"><?= e(setting('phone')) ?></a></div></div>
       </div>
-      <div class="years-box"><div class="card"><strong class="g"><?= e(cfg('site.years')) ?></strong><span>Años de experiencia</span></div><a href="<?= e(cfg('site.cv_url', '#')) ?>">Mi currículum <span class="accent">✦</span></a></div>
+      <div class="years-box"><div class="card"><strong class="g"><?= e(setting('years')) ?></strong><span>Años de experiencia</span></div><a href="#experiencia">Mi trayectoria <span class="accent">✦</span></a></div>
     </div>
   </div>
 </section>
 
-<section class="section wrap two-col">
+<section class="section wrap two-col" aria-labelledby="t-cifras">
   <div class="stack">
-    <p class="eyebrow">Mis cifras</p>
-    <h2>Datos que quizás <span class="g">no conocías</span></h2>
-    <div class="stats"><div><p class="g big">+60%</p><p class="muted">De los proyectos llegan por recomendación de clientes anteriores.</p></div><div><p class="g big">+80%</p><p class="muted">De los clientes renuevan conmigo para una segunda fase.</p></div></div>
+    <p class="eyebrow">En números</p>
+    <h2 id="t-cifras">Experiencia en <span class="g">sectores exigentes</span></h2>
+    <div class="stats">
+      <div><p class="g big">+10</p><p class="muted">Años desarrollando web, apps y administrando infraestructura.</p></div>
+      <div><p class="g big">6</p><p class="muted">Empresas en mi trayectoria, del sector hospitalario al comercial.</p></div>
+    </div>
   </div>
   <div class="stack facts">
-    <p><?= icon('spark', 22, 'accent') ?><span><strong>Soluciones creativas:</strong> cada proyecto empieza con investigación y termina con un sistema listo para crecer junto a tu marca.</span></p>
-    <p><?= icon('spark', 22, 'accent') ?><span><strong>Comercio electrónico:</strong> tiendas en línea rápidas, claras y pensadas para convertir visitas en ventas.</span></p>
+    <p><?= icon('spark', 22, 'accent') ?><span><strong>Sector hospitalario:</strong> app en tiempo real para la comunicación entre pacientes ingresados y médicos, con APIs REST seguras para proteger los datos.</span></p>
+    <p><?= icon('spark', 22, 'accent') ?><span><strong>Sector corporativo:</strong> apps móviles con Ionic y plataformas web para optimizar procesos internos, comerciales y operativos.</span></p>
+    <p><?= icon('spark', 22, 'accent') ?><span><strong>Sector comercial:</strong> e-commerce y landing pages de alto rendimiento integradas con campañas SEO/SEM.</span></p>
   </div>
 </section>
 
-<section class="section wrap">
-  <p class="eyebrow">Mis herramientas</p>
-  <h2>Diseñar, desarrollar, entregar: <span class="g">mi equipo esencial</span></h2>
-  <div class="tool-grid">
-    <?php foreach ($tools as [$n, $sub, $pct, $abbr, $bg]): ?>
-      <div class="card tool"><span class="tool-ic" style="background: <?= e($bg) ?>"><?= e($abbr) ?></span><div><h3><?= e($n) ?></h3><p><?= e($sub) ?></p></div><span class="g pct"><?= e($pct) ?></span></div>
+<section class="section wrap" aria-labelledby="t-tools">
+  <p class="eyebrow">Tecnologías</p>
+  <h2 id="t-tools">Las herramientas con las que <span class="g">desarrollo</span></h2>
+  <ul class="tool-grid">
+    <?php foreach ($tools as [$n, $sub, $cat, $abbr, $bg]): ?>
+      <li class="card tool"><span class="tool-ic" style="background: <?= e($bg) ?>" aria-hidden="true"><?= e($abbr) ?></span><div><h3><?= e($n) ?></h3><p><?= e($sub) ?></p></div><span class="tool-tag"><?= e($cat) ?></span></li>
     <?php endforeach; ?>
-  </div>
+  </ul>
 </section>
 
-<section class="section wrap" id="portafolio">
+<section class="section wrap" id="portafolio" aria-labelledby="t-portafolio">
   <div class="split-head">
-    <div><p class="eyebrow">Mi portafolio</p><h2>Mis proyectos y trabajos <span class="g">más recientes</span></h2></div>
-    <div><p class="muted">Del concepto a la entrega, estos trabajos reflejan mi compromiso con soluciones de calidad y alto impacto.</p><a class="btn" href="<?= url('portafolio') ?>">Ver todo el portafolio</a></div>
+    <div><p class="eyebrow">Portafolio</p><h2 id="t-portafolio">Proyectos <span class="g">recientes</span></h2></div>
+    <div><p class="muted">Apps, plataformas web y sistemas desarrollados para empresas de distintos sectores.</p><a class="btn" href="<?= url('portafolio') ?>">Ver todo el portafolio</a></div>
   </div>
   <?= view('partials/project-grid', ['projects' => $projects]) ?>
-  <p class="center-note"><span class="pill-free">Gratis</span> Hagamos juntos algo grandioso. <a href="#contacto">Pide tu cotización gratis</a></p>
+  <p class="center-note"><span class="pill-free">Gratis</span> Cuéntame tu idea y te envío una propuesta. <a href="#contacto">Pide tu cotización</a></p>
 </section>
 
-<section class="section wrap">
-  <div class="center-head"><p class="eyebrow">Formación y experiencia</p><h2>Base y crecimiento: mi <span class="g">formación y experiencia</span></h2></div>
+<section class="section wrap" id="experiencia" aria-labelledby="t-exp">
+  <div class="center-head"><p class="eyebrow">Trayectoria</p><h2 id="t-exp">Formación y <span class="g">experiencia laboral</span></h2></div>
   <div class="two-col">
-    <?php foreach ([['Formación', 'school', [['[Universidad]', 'Licenciatura / Maestría', '20XX - 20XX'], ['[Instituto]', 'Certificación', '20XX - 20XX'], ['[Colegio]', 'Bachillerato', '20XX - 20XX']]], ['Experiencia laboral', 'briefcase', [['Independiente', 'Desarrollador web', '20XX - Hoy'], ['[Empresa]', 'Cargo', '20XX - 20XX'], ['[Empresa]', 'Cargo', '20XX - 20XX']]]] as [$t, $ic, $items]): ?>
+    <?php foreach ([['Experiencia laboral', 'briefcase', $work], ['Formación', 'school', $edu]] as [$t, $ic, $items]): ?>
       <div class="card timeline">
         <div class="timeline-head"><span class="ring-ic"><?= icon($ic, 22) ?></span><h3><?= e($t) ?></h3></div>
         <?php foreach ($items as [$place, $role, $years]): ?>
-          <div class="timeline-row"><div><h4><?= e($place) ?></h4><p><?= e($role) ?></p></div><span class="pill"><?= e($years) ?></span></div>
+          <div class="timeline-row"><div><p class="tl-place"><?= e($place) ?></p><p><?= e($role) ?></p></div><span class="pill"><?= e($years) ?></span></div>
         <?php endforeach; ?>
       </div>
     <?php endforeach; ?>
   </div>
 </section>
 
-<section class="section wrap two-col center-v">
-  <?= picture(null, 'Foto de trabajo', 'process-img', 'Foto de trabajo') ?>
+<section class="section wrap two-col center-v" aria-labelledby="t-proceso">
+  <?= picture('stock:1550439062-609e1531270e', 'Puesto de desarrollo con tres monitores y código', 'process-img', '', 900, 1100) ?>
   <div class="stack">
     <p class="eyebrow">Cómo trabajo</p>
-    <h2>El proceso detrás de <span class="g">cada éxito</span></h2>
-    <p class="muted">Empiezo entendiendo tu visión, tus metas y tus requisitos, mediante conversaciones colaborativas e investigación.</p>
+    <h2 id="t-proceso">Un proceso claro <span class="g">de principio a fin</span></h2>
+    <p class="muted">Desarrollo por etapas, con avances que puedes probar y comunicación constante.</p>
     <div class="accordion plain">
-      <?php foreach ([['1. Descubrimiento y planificación', 'Reunión inicial, objetivos, público y alcance. Sales con un plan y un calendario.'], ['2. Diseño y desarrollo', 'Prototipo para aprobar la dirección y construcción por etapas, con avances que puedes revisar.'], ['3. Entrega y soporte', 'Publicación, capacitación para usar tu panel y acompañamiento posterior.']] as $i => [$q, $a]): ?>
+      <?php foreach ([['1. Análisis y planificación', 'Entiendo tus procesos, usuarios y objetivos. Defino alcance, tecnologías y un calendario realista.'], ['2. Desarrollo por etapas', 'Construyo el frontend, el backend, la base de datos y las integraciones por módulos, con entregas que puedes revisar.'], ['3. Publicación y soporte', 'Configuro el servidor, DNS y SSL, publico, capacito a tu equipo y doy mantenimiento evolutivo.']] as $i => [$q, $a]): ?>
         <details<?= $i === 0 ? ' open' : '' ?>><summary><?= e($q) ?><?= icon('up', 18) ?></summary><p><?= e($a) ?></p></details>
       <?php endforeach; ?>
     </div>
@@ -135,19 +169,18 @@ $faqs = [
 </section>
 
 <?php if ($testimonials): ?>
-<section class="section wrap two-col center-v">
+<section class="section wrap two-col center-v" aria-labelledby="t-testi">
   <div class="stack">
     <p class="eyebrow">Opiniones de clientes</p>
-    <h2>Lo que dicen <span class="g">de mi trabajo</span></h2>
-    <div class="happy"><div class="avatars"><span></span><span></span><span></span></div><div><strong><?= $clientCount ?>+ clientes felices</strong><p class="muted">Trabajo con personas y marcas de todo el país.</p></div></div>
+    <h2 id="t-testi">Lo que dicen <span class="g">de mi trabajo</span></h2>
   </div>
   <div class="card testimonial-slider" data-slider>
     <?php foreach ($testimonials as $i => $t): ?>
       <figure class="slide<?= $i === 0 ? ' is-active' : '' ?>"<?= $i === 0 ? '' : ' hidden' ?>>
-        <div class="stars" aria-label="<?= (int)$t['rating'] ?> de 5 estrellas"><?= str_repeat('★', max(1, min(5, (int)$t['rating']))) ?></div>
+        <div class="stars" role="img" aria-label="<?= (int)$t['rating'] ?> de 5 estrellas"><?= str_repeat('★', max(1, min(5, (int)$t['rating']))) ?></div>
         <blockquote>“<?= e($t['quote']) ?>”</blockquote>
         <figcaption>
-          <?php if ($t['photo']): ?><img src="<?= e(upload_url($t['photo'])) ?>" alt="" class="avatar"><?php else: ?><span class="avatar"></span><?php endif; ?>
+          <?php if ($t['photo']): ?><img src="<?= e(upload_url($t['photo'], 120, 120)) ?>" alt="" class="avatar" width="52" height="52" loading="lazy"><?php else: ?><span class="avatar" aria-hidden="true"></span><?php endif; ?>
           <div><strong><?= e($t['name']) ?></strong><span><?= e($t['role']) ?></span></div>
         </figcaption>
       </figure>
@@ -160,12 +193,12 @@ $faqs = [
 <?php endif; ?>
 
 <?php if ($clients): ?>
-<section class="logos-band" aria-label="Clientes">
-  <div class="wrap"><p class="logos-title">Empresas que han confiado en mi trabajo</p></div>
+<section class="logos-band" aria-labelledby="t-clientes">
+  <div class="wrap"><h2 class="logos-title" id="t-clientes">Empresas con las que he trabajado</h2></div>
   <div class="logo-carousel">
     <div class="logo-track">
       <?php for ($r = 0; $r < 2; $r++): foreach ($clients as $c): ?>
-        <?php $inner = $c['logo'] ? '<img src="' . e(upload_url($c['logo'])) . '" alt="' . ($r ? '' : e($c['name'])) . '" loading="lazy">' : '<span class="logo-text">' . icon('logo', 26) . e($c['name']) . '</span>'; ?>
+        <?php $inner = $c['logo'] ? '<img src="' . e(upload_url($c['logo'], 340, 0)) . '" alt="' . ($r ? '' : 'Logo de ' . e($c['name'])) . '" height="44" loading="lazy">' : '<span class="logo-text">' . icon('logo', 26) . e($c['name']) . '</span>'; ?>
         <?php if ($c['website']): ?><a class="logo-item" href="<?= e($c['website']) ?>" target="_blank" rel="noopener"<?= $r ? ' tabindex="-1" aria-hidden="true"' : '' ?>><?= $inner ?></a><?php else: ?><div class="logo-item"<?= $r ? ' aria-hidden="true"' : '' ?>><?= $inner ?></div><?php endif; ?>
       <?php endforeach; endfor; ?>
     </div>
@@ -173,35 +206,36 @@ $faqs = [
 </section>
 <?php endif; ?>
 
-<section class="section wrap">
-  <div class="center-head"><p class="eyebrow">Preguntas frecuentes</p><h2>¿Necesitas más información? <span class="g">Aquí la tienes</span></h2></div>
+<section class="section wrap" aria-labelledby="t-faq">
+  <div class="center-head"><p class="eyebrow">Preguntas frecuentes</p><h2 id="t-faq">¿Necesitas más información? <span class="g">Aquí la tienes</span></h2></div>
   <div class="faq-layout">
-    <div class="card ask-card"><?= icon('headset', 56) ?><h3 class="g">¿Tienes otras preguntas? ¡Pregunta!</h3><p class="muted">Respondo personalmente cada mensaje.</p><a class="btn" href="#contacto">Contáctame ahora</a></div>
+    <div class="card ask-card"><?= icon('headset', 56) ?><p class="g ask-title">¿Tienes otra pregunta?</p><p class="muted">Respondo personalmente cada mensaje.</p><a class="btn" href="#contacto">Contáctame ahora</a></div>
     <?= view('partials/faq', ['faqs' => $faqs]) ?>
   </div>
 </section>
 
 <?php if ($posts): ?>
-<section class="section wrap" id="blog">
+<section class="section wrap" id="blog" aria-labelledby="t-blog">
   <div class="split-head">
-    <div><p class="eyebrow">Último blog</p><h2>Ideas y consejos <span class="g">de diseño</span></h2></div>
-    <div><p class="muted">Artículos sobre procesos, herramientas y buenas prácticas para crear mejores productos digitales.</p><a class="btn" href="<?= url('blog') ?>">Ver todo el blog</a></div>
+    <div><p class="eyebrow">Blog</p><h2 id="t-blog">Artículos sobre <span class="g">desarrollo y tecnología</span></h2></div>
+    <div><p class="muted">Consejos prácticos sobre sitios web, apps, sistemas a medida e infraestructura para empresas.</p><a class="btn" href="<?= url('blog') ?>">Ver todo el blog</a></div>
   </div>
   <?= view('partials/post-grid', ['posts' => $posts]) ?>
 </section>
 <?php endif; ?>
 
-<section class="section wrap two-col center-v contact" id="contacto">
+<section class="section wrap two-col center-v contact" id="contacto" aria-labelledby="t-contacto">
   <div class="stack">
     <p class="eyebrow">Contacto</p>
-    <h2>Hablemos de tu <span class="g">próximo proyecto</span></h2>
-    <p class="muted">¿Listo para llevar tu proyecto al siguiente nivel? Ya sea un sitio web nuevo, una aplicación o simplemente un consejo, aquí estoy.</p>
+    <h2 id="t-contacto">Hablemos de tu <span class="g">próximo proyecto</span></h2>
+    <p class="muted">¿Necesitas un sitio web, una app, un sistema a medida o soporte para tu servidor? Escríbeme y te respondo pronto.</p>
     <div class="about-row">
       <div class="stack">
-        <div class="contact-line"><span class="grad-ic"><?= icon('pin', 22) ?></span><div><h3>Ubicación</h3><p><?= e(cfg('site.address')) ?></p></div></div>
-        <div class="contact-line"><span class="grad-ic"><?= icon('phone', 22) ?></span><div><h3>Teléfono</h3><p><?= e(cfg('site.phone')) ?></p></div></div>
+        <div class="contact-line"><span class="grad-ic"><?= icon('pin', 22) ?></span><div><p class="cl-title">Ubicación</p><p><?= e(setting('address')) ?></p></div></div>
+        <div class="contact-line"><span class="grad-ic"><?= icon('phone', 22) ?></span><div><p class="cl-title">Teléfono</p><p><a href="<?= e(phone_href(setting('phone'))) ?>"><?= e(setting('phone')) ?></a></p></div></div>
+        <?php if (setting('whatsapp') !== ''): ?><div class="contact-line"><span class="grad-ic"><?= icon('whatsapp', 22) ?></span><div><p class="cl-title">WhatsApp</p><p><a href="https://wa.me/<?= e(preg_replace('/\D/', '', setting('whatsapp'))) ?>" target="_blank" rel="noopener">Escríbeme por WhatsApp</a></p></div></div><?php endif; ?>
       </div>
-      <a class="round-outline" href="mailto:<?= e(cfg('site.email')) ?>">ESCRÍBEME<span><?= icon('arrow-up-right', 20) ?></span>AHORA</a>
+      <a class="round-outline" href="mailto:<?= e(setting('email')) ?>" aria-label="Escríbeme un correo">ESCRÍBEME<span><?= icon('arrow-up-right', 20) ?></span>AHORA</a>
     </div>
   </div>
   <form class="card contact-form" method="post" action="<?= url('contacto') ?>">
@@ -210,10 +244,10 @@ $faqs = [
     <?= csrf_field() ?>
     <div class="hp" aria-hidden="true"><label>No llenar<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
     <div class="form-grid">
-      <label>Nombre<input type="text" name="first_name" required maxlength="120" value="<?= e($old['first_name'] ?? '') ?>" placeholder="Tu nombre"></label>
-      <label>Apellido<input type="text" name="last_name" maxlength="120" value="<?= e($old['last_name'] ?? '') ?>" placeholder="Tu apellido"></label>
-      <label>Correo<input type="email" name="email" required maxlength="190" value="<?= e($old['email'] ?? '') ?>" placeholder="tu@correo.com"></label>
-      <label>Teléfono<input type="tel" name="phone" maxlength="60" value="<?= e($old['phone'] ?? '') ?>" placeholder="+1 (809) 000-0000"></label>
+      <label>Nombre<input type="text" name="first_name" required maxlength="120" autocomplete="given-name" value="<?= e($old['first_name'] ?? '') ?>" placeholder="Tu nombre"></label>
+      <label>Apellido<input type="text" name="last_name" maxlength="120" autocomplete="family-name" value="<?= e($old['last_name'] ?? '') ?>" placeholder="Tu apellido"></label>
+      <label>Correo<input type="email" name="email" required maxlength="190" autocomplete="email" value="<?= e($old['email'] ?? '') ?>" placeholder="tu@correo.com"></label>
+      <label>Teléfono<input type="tel" name="phone" maxlength="60" autocomplete="tel" value="<?= e($old['phone'] ?? '') ?>" placeholder="809-000-0000"></label>
     </div>
     <label>Mensaje<textarea name="message" rows="5" required maxlength="5000" placeholder="Cuéntame sobre tu proyecto"><?= e($old['message'] ?? '') ?></textarea></label>
     <button class="btn" type="submit">Enviar mensaje</button>

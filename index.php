@@ -39,6 +39,10 @@ require APP . '/site.php';
 switch (true) {
     case $seg === []:
         site_home();
+    case $seg === ['sitemap.xml']:
+        site_sitemap();
+    case $seg === ['robots.txt']:
+        site_robots();
     case $seg === ['contacto'] && $method === 'POST':
         site_contact();
     case $seg === ['servicios']:

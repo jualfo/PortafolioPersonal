@@ -1,3 +1,4 @@
+<?php $statsImg = ['desarrollo-web-a-medida' => 'stock:1587620962725-abab7fe55159', 'aplicaciones-moviles' => 'stock:1512941937669-90a1b58e7e9c', 'sistemas-crm' => 'stock:1517245386807-bb43f82c33c4', 'sistemas-erp' => 'stock:1454165804606-c3d57bc86b40', 'tiendas-en-linea' => 'stock:1556742049-0cfed4f6a45d', 'servidores-y-soporte-it' => 'stock:1580106815433-a5b1d1d53d85']; ?>
 <?= view('partials/page-hero', ['heading' => hl($s['title']), 'crumbs' => [['Servicios', url('servicios')], [$s['title'], null]]]) ?>
 
 <section class="section wrap detail-layout">
@@ -10,13 +11,13 @@
     </div>
     <div class="card side-cta">
       <h3>Empieza hoy con tu proyecto</h3>
-      <a class="btn" href="tel:<?= e(preg_replace('/[^0-9+]/', '', (string)cfg('site.phone'))) ?>"><?= icon('phone', 18) ?><?= e(cfg('site.phone')) ?></a>
+      <a class="btn" href="<?= e(phone_href(setting('phone'))) ?>"><?= icon('phone', 18) ?><?= e(setting('phone')) ?></a>
       <a class="side-mail" href="<?= url('/') ?>#contacto">o escríbeme por el formulario</a>
     </div>
   </aside>
 
   <article class="detail-main">
-    <?= picture($s['image'], $s['title'], 'detail-img', 'Imagen del servicio') ?>
+    <?= picture($s['image'], $s['title'], 'detail-img', 'Imagen del servicio', 1600, 900, false) ?>
     <div class="rich"><?= format_text($s['intro']) ?></div>
 
     <?php if ($s['why_title'] || $s['why_text'] || $s['bullets']): ?>
@@ -41,7 +42,7 @@
         <h2><?= hl((string)$s['stats_title'], 1) ?></h2>
         <?php if ($s['stats_text']): ?><p class="muted"><?= e($s['stats_text']) ?></p><?php endif; ?>
         <div class="stats-row">
-          <?= picture(null, 'Foto del servicio', 'stats-img', 'Foto') ?>
+          <?= picture($statsImg[$s['slug']] ?? $s['image'], $s['stats_title'] ?: $s['title'], 'stats-img', 'Foto', 800, 600) ?>
           <div class="stack">
             <?php foreach (pairs($s['stats']) as [$n, $t]): ?>
               <div class="stat"><p class="g big"><?= e($n) ?></p><p class="muted"><?= e($t) ?></p></div>

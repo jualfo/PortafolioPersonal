@@ -127,6 +127,10 @@ function admin_dispatch(array $seg, string $method): void
         admin_dashboard();
         return;
     }
+    if ($a === 'ajustes') {
+        admin_settings($method);
+        return;
+    }
     if ($a === 'cuenta') {
         admin_account($method);
         return;
@@ -432,4 +436,87 @@ function admin_account(string $method): void
         }
     }
     admin_render('account', ['title' => 'Mi cuenta', 'u' => $u, 'errors' => $errors]);
+}
+
+function settings_fields(): array
+{
+    return [
+        ['Identidad', [
+            ['name', 'Nombre corto', 'text', 'Se usa en títulos y en el logo. Ej.: Julio Jiménez'],
+            ['full_name', 'Nombre completo', 'text', 'Para Google y el pie de página.'],
+            ['logo_text', 'Texto del logo', 'text', ''],
+            ['role', 'Profesión', 'text', ''],
+            ['photo', 'Foto de perfil', 'image', 'Vertical y de buena calidad (mín. 800 × 1100 px). Se muestra en la portada y en "Sobre mí".'],
+            ['years', 'Años de experiencia', 'text', 'Ej.: 10+'],
+        ]],
+        ['Textos de la portada', [
+            ['headline', 'Titular (después de "Soy Julio,")', 'text', ''],
+            ['lead', 'Texto bajo el titular', 'textarea', ''],
+            ['about', 'Sobre mí', 'textarea', ''],
+        ]],
+        ['Contacto', [
+            ['email', 'Correo', 'text', ''],
+            ['phone', 'Teléfono', 'text', ''],
+            ['whatsapp', 'WhatsApp (solo números con código de país)', 'text', 'Ej.: 18096287827. Vacío oculta el botón de WhatsApp.'],
+            ['address', 'Ubicación', 'text', ''],
+            ['cv_url', 'Enlace para descargar tu CV', 'text', 'Vacío muestra el botón "Hablemos" en su lugar.'],
+        ]],
+        ['Redes sociales', [
+            ['linkedin', 'LinkedIn', 'text', ''],
+            ['github', 'GitHub', 'text', ''],
+            ['instagram', 'Instagram', 'text', ''],
+            ['facebook', 'Facebook', 'text', ''],
+        ]],
+        ['Google (SEO)', [
+            ['meta_description', 'Descripción de la portada', 'textarea', 'Lo que aparece bajo tu nombre en Google. Ideal: 140 a 160 caracteres.'],
+        ]],
+    ];
+}
+
+function save_setting(string $name, string $value): void
+{
+    q('DELETE FROM settings WHERE name = ?', [$name]);
+    q('INSERT INTO settings (name, value) VALUES (?, ?)', [$name, $value]);
+}
+
+function admin_settings(string $method): void
+{
+    $errors = [];
+    if ($method === 'POST') {
+        csrf_check();
+        try {
+            foreach (settings_fields() as [, $fields]) {
+                foreach ($fields as [$name, $label, $type]) {
+                    if ($type === 'image') {
+                        $old = (string)val('SELECT value FROM settings WHERE name = ?', [$name]);
+                        $up = save_upload($name);
+                        if ($up) {
+                            save_setting($name, $up);
+                            delete_upload($old);
+                        } elseif (!empty($_POST[$name . '_remove'])) {
+                            save_setting($name, '');
+                            delete_upload($old);
+                        }
+                        continue;
+                    }
+                    $v = trim((string)($_POST[$name] ?? ''));
+                    if (in_array($name, ['linkedin', 'github', 'instagram', 'facebook', 'cv_url'], true) && $v !== '' && !preg_match('#^(https?://|/)#i', $v)) {
+                        $v = 'https://' . $v;
+                    }
+                    if ($name === 'email' && $v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) {
+                        $errors[] = 'El correo no es válido.';
+                        continue;
+                    }
+                    save_setting($name, mb_substr($v, 0, 2000));
+                }
+            }
+        } catch (RuntimeException $ex) {
+            $errors[] = $ex->getMessage();
+        }
+        if (!$errors) {
+            flash('ok', 'Ajustes guardados.');
+            redirect(admin_url('ajustes'));
+        }
+    }
+    admin_render('settings', ['title' => 'Ajustes del sitio', 'errors' => $errors]);
 }

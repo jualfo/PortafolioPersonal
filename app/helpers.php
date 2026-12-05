@@ -6,6 +6,73 @@ function e($v): string
     return htmlspecialchars((string)($v ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** Valores por defecto de los ajustes del sitio (se editan en el panel › Ajustes). */
+function settings_defaults(): array
+{
+    return [
+        'name'      => 'Julio Jiménez',
+        'full_name' => 'Julio Alfonso Jiménez Salazar',
+        'logo_text' => 'Julio',
+        'role'      => 'Programador web, apps e infraestructura IT',
+        'headline'  => 'programador web y de apps en República Dominicana',
+        'lead'      => 'Desarrollo plataformas web, aplicaciones móviles y sistemas a la medida (CRM, ERP y e-commerce), y administro la infraestructura que los mantiene en línea. Más de 10 años creando soluciones escalables y seguras.',
+        'about'     => 'Programador web y desarrollador de software con más de 10 años de trayectoria en desarrollo web, aplicaciones móviles híbridas, administración de bases de datos y soporte de infraestructura de redes. Desarrollo a medida para los sectores hospitalario, corporativo y comercial, con soluciones escalables, de alta disponibilidad y seguras.',
+        'email'     => 'j.jualfo@gmail.com',
+        'phone'     => '809-628-7827',
+        'whatsapp'  => '18096287827',
+        'address'   => 'Santo Domingo, República Dominicana',
+        'years'     => '10+',
+        'cv_url'    => '',
+        'photo'     => '',
+        'instagram' => '',
+        'facebook'  => '',
+        'linkedin'  => '',
+        'github'    => 'https://github.com/jualfo',
+        'meta_description' => 'Julio Jiménez, programador web y de apps en Santo Domingo: desarrollo web a medida, aplicaciones móviles, sistemas CRM y ERP, tiendas en línea y servidores.',
+    ];
+}
+
+/** Ajuste del sitio: primero la base de datos, luego el valor por defecto. */
+function setting(string $key): string
+{
+    static $vals = null;
+    if ($vals === null) {
+        $vals = [];
+        try {
+            foreach (rows('SELECT name, value FROM settings') as $r) {
+                $vals[$r['name']] = (string)$r['value'];
+            }
+        } catch (Throwable $e) {
+        }
+    }
+    if (array_key_exists($key, $vals) && $vals[$key] !== '') {
+        return $vals[$key];
+    }
+    return (string)(settings_defaults()[$key] ?? '');
+}
+
+function phone_href(string $phone): string
+{
+    $d = preg_replace('/\D/', '', $phone);
+    return 'tel:+' . (strlen($d) === 10 ? '1' . $d : $d);
+}
+
+/** Foto de perfil: la subida en Ajustes o la incluida en assets/img. */
+function profile_photo(): ?string
+{
+    if (setting('photo') !== '') {
+        return upload_url(setting('photo'));
+    }
+    return is_file(ROOT . '/assets/img/perfil.jpg') ? asset('img/perfil.jpg') : null;
+}
+
+function site_url(string $path = ''): string
+{
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    $host = preg_replace('/[^a-z0-9.:-]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
+    return ($https ? 'https' : 'http') . '://' . $host . url($path);
+}
+
 function cfg(string $key, $default = null)
 {
     $v = $GLOBALS['config'];
@@ -40,9 +107,52 @@ function asset(string $path): string
     return url('assets/' . ltrim($path, '/')) . $v;
 }
 
-function upload_url(?string $file): string
+function upload_url(?string $file, int $w = 1200, int $h = 0): string
 {
-    return $file ? url('uploads/' . rawurlencode($file)) : '';
+    if (!$file) {
+        return '';
+    }
+    if (str_starts_with($file, 'stock:')) {
+        return stock_url(substr($file, 6), $w, $h);
+    }
+    return url('uploads/' . rawurlencode($file));
+}
+
+/**
+ * Foto de banco (Unsplash, licencia libre). La primera vez se descarga en uploads/stock
+ * y desde entonces se sirve desde tu propio servidor. Si la descarga falla, usa la URL de Unsplash.
+ */
+function stock_url(string $id, int $w = 1200, int $h = 0): string
+{
+    if (!preg_match('/^[0-9]+-[0-9a-f]+$/', $id)) {
+        return '';
+    }
+    $remote = 'https://images.unsplash.com/photo-' . $id . '?auto=format&fm=webp&q=72&fit=crop&w=' . $w . ($h ? '&h=' . $h : '');
+    $name = $id . '-' . $w . ($h ? 'x' . $h : '') . '.webp';
+    $dir = ROOT . '/uploads/stock';
+    $path = $dir . '/' . $name;
+    if (is_file($path) && filesize($path) > 1000) {
+        return url('uploads/stock/' . $name);
+    }
+    static $tries = 0;
+    if ($tries++ < 4 && (is_dir($dir) || @mkdir($dir, 0755, true))) {
+        $data = false;
+        if (function_exists('curl_init')) {
+            $ch = curl_init($remote);
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 3]);
+            $data = curl_exec($ch);
+            $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200;
+            curl_close($ch);
+            $data = $ok ? $data : false;
+        } elseif (ini_get('allow_url_fopen')) {
+            $data = @file_get_contents($remote, false, stream_context_create(['http' => ['timeout' => 6]]));
+        }
+        if ($data && strlen($data) > 1000 && @file_put_contents($path . '.tmp', $data)) {
+            @rename($path . '.tmp', $path);
+            return url('uploads/stock/' . $name);
+        }
+    }
+    return $remote;
 }
 
 function admin_url(string $path = ''): string
@@ -201,6 +311,9 @@ function icon(string $name, int $size = 24, string $extra = ''): string
         'cart'           => '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11L21 8H7"/>',
         'layers'         => '<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',
         'users'          => '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 010 7M18 14c2.5.6 4 2.7 4 6"/>',
+        'server'         => '<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/>',
+        'database'       => '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+        'whatsapp'       => '<path d="M4 20l1.3-3.9A8 8 0 1112 20a8 8 0 01-4.1-1.1z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 1a4 4 0 01-2.4-2.4l1-1-1-2z"/>',
         'logo'           => '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><path d="M16 5v6M13 8h6M8 13v6M5 16h6"/>',
         'instagram'      => '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>',
         'facebook'       => '<path d="M15 3h-3a4 4 0 00-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 011-1h3z"/>',
@@ -214,14 +327,21 @@ function icon(string $name, int $size = 24, string $extra = ''): string
 /** Iconos disponibles para servicios (para el selector del panel). */
 function service_icons(): array
 {
-    return ['phone-app' => 'App móvil', 'grid' => 'Sistema de diseño', 'diamond' => 'Marca', 'pulse' => 'Estrategia', 'code' => 'Código', 'video' => 'Video', 'cart' => 'Tienda', 'layers' => 'Capas', 'users' => 'Personas'];
+    return ['code' => 'Código', 'phone-app' => 'App móvil', 'users' => 'Clientes (CRM)', 'layers' => 'Módulos (ERP)', 'cart' => 'Tienda', 'server' => 'Servidor', 'database' => 'Base de datos', 'grid' => 'Cuadrícula', 'pulse' => 'Métricas'];
 }
 
-/** Imagen subida o recuadro de relleno. */
-function picture(?string $file, string $alt, string $class = '', string $placeholder = 'Imagen'): string
+/** URL absoluta de una imagen (subida o de banco) para Open Graph y datos estructurados. */
+function upload_abs(?string $file, int $w = 1200, int $h = 630): string
+{
+    $u = upload_url($file, $w, $h);
+    return str_starts_with($u, 'http') ? $u : site_url(ltrim(substr($u, strlen(base_path())), '/'));
+}
+
+/** Imagen subida, foto de banco o recuadro de relleno. */
+function picture(?string $file, string $alt, string $class = '', string $placeholder = 'Imagen', int $w = 1200, int $h = 800, bool $lazy = true): string
 {
     if ($file) {
-        return '<img class="' . e($class) . '" src="' . e(upload_url($file)) . '" alt="' . e($alt) . '" loading="lazy">';
+        return '<img class="' . e($class) . '" src="' . e(upload_url($file, $w, $h)) . '" alt="' . e($alt) . '" width="' . $w . '" height="' . $h . '"' . ($lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"') . '>';
     }
     return '<div class="ph ' . e($class) . '" role="img" aria-label="' . e($alt) . '">' . icon('image', 40) . '<span>' . e($placeholder) . '</span></div>';
 }
@@ -245,7 +365,7 @@ function page(string $name, array $data = [], int $status = 200): never
 
 function not_found(): never
 {
-    page('404', ['title' => 'Página no encontrada'], 404);
+    page('404', ['title' => 'Página no encontrada | ' . setting('name'), 'noindex' => true], 404);
 }
 
 function client_ip(): string

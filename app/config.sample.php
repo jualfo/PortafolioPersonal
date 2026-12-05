@@ -19,25 +19,7 @@ return [
     // Ejemplo: tudominio.com/gestion-7k2q9x4m
     'admin_slug' => 'gestion-CAMBIA-ESTO',
 
-    // Datos del sitio que aparecen en la web
-    'site' => [
-        'name'        => 'Julio Jiménez',
-        'logo_text'   => 'Julio',
-        'role'        => 'Desarrollador web y diseñador de producto',
-        // Frase grande de la portada, después de "Soy Julio,"
-        'headline'    => 'desarrollador web en República Dominicana',
-        'email'       => 'hola@tudominio.com',
-        'phone'       => '+1 (809) 000-0000',
-        'address'     => 'Santo Domingo, República Dominicana',
-        'years'       => '12+',
-        'cv_url'      => '#',
-        'social' => [
-            'instagram' => '#',
-            'facebook'  => '#',
-            'linkedin'  => '#',
-            'github'    => '#',
-        ],
-    ],
+    // Los datos del sitio (nombre, contacto, redes, textos y foto) se editan en el panel › Ajustes.
 
     // Correo al que llegan los avisos del formulario de contacto (vacío = no enviar correo,
     // los mensajes igual se guardan en el panel).

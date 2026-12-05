@@ -1,5 +1,5 @@
 <?php $u = current_user(); $mods = admin_modules(); $unread = (int)val('SELECT COUNT(*) FROM messages WHERE is_read = 0');
-$cur = $mod['key'] ?? ($title === 'Mensajes' || $title === 'Mensaje' ? 'mensajes' : ($title === 'Mi cuenta' ? 'cuenta' : '')); ?>
+$cur = $mod['key'] ?? ($title === 'Mensajes' || $title === 'Mensaje' ? 'mensajes' : ($title === 'Mi cuenta' ? 'cuenta' : ($title === 'Ajustes del sitio' ? 'ajustes' : ''))); ?>
 <!doctype html>
 <html lang="es">
 <head>
@@ -23,6 +23,8 @@ $cur = $mod['key'] ?? ($title === 'Mensajes' || $title === 'Mensaje' ? 'mensajes
       <?php foreach ($mods as $k => $m): ?>
         <a href="<?= admin_url($k) ?>"<?= $cur === $k ? ' class="on"' : '' ?>><?= icon($m['icon'], 18) ?><?= e($m['label']) ?></a>
       <?php endforeach; ?>
+      <p class="nav-label">Sitio</p>
+      <a href="<?= admin_url('ajustes') ?>"<?= $cur === 'ajustes' ? ' class="on"' : '' ?>><?= icon('pulse', 18) ?>Ajustes</a>
       <p class="nav-label">Cuenta</p>
       <a href="<?= admin_url('cuenta') ?>"<?= $cur === 'cuenta' ? ' class="on"' : '' ?>><?= icon('user', 18) ?>Mi cuenta</a>
       <a href="<?= url('/') ?>" target="_blank" rel="noopener"><?= icon('arrow-up-right', 18) ?>Ver la web</a>
