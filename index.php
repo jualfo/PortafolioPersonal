@@ -2,6 +2,17 @@
 declare(strict_types=1);
 
 require __DIR__ . '/app/bootstrap.php';
+try {
+    ensure_schema();
+} catch (PDOException $e) {
+    http_response_code(500);
+    error_log('DB: ' . $e->getMessage());
+    echo '<h1>No se pudo conectar a la base de datos</h1><p>Revisa los datos de <code>db</code> en <code>app/config.php</code>.</p>';
+    if (cfg('debug')) {
+        echo '<pre>' . e($e->getMessage()) . '</pre>';
+    }
+    exit;
+}
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $path = rawurldecode($path);
