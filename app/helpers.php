@@ -408,6 +408,15 @@ function icon(string $name, int $size = 24, string $extra = ''): string
     return '<svg class="ic ' . e($extra) . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path . '</svg>';
 }
 
+/** Figura animada (Hairline) que representa cada servicio según su icono. */
+function hairline_for(string $icon): string
+{
+    return [
+        'code' => 'exploded', 'phone-app' => 'phone', 'layers' => 'hub', 'users' => 'hub',
+        'cart' => 'basket', 'server' => 'cabinet', 'pulse' => 'plot', 'database' => 'terminal', 'grid' => 'laptop',
+    ][$icon] ?? 'laptop';
+}
+
 /** Iconos disponibles para servicios (para el selector del panel). */
 function service_icons(): array
 {

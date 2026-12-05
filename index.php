@@ -13,6 +13,12 @@ try {
     }
     exit;
 }
+require APP . '/logos.php';
+try {
+    ensure_client_logos();
+} catch (Throwable $e) {
+    error_log('Logos de clientes: ' . $e->getMessage());
+}
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $path = rawurldecode($path);

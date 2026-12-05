@@ -69,7 +69,19 @@ $wa = preg_replace('/\D/', '', setting('whatsapp'));
     <nav class="main-nav" id="main-nav" aria-label="Principal">
       <?php foreach ($nav as [$label, $href, $key]):
           $active = !$isHome && $key === $section; ?>
+        <?php if ($key === 'servicios' && all_services()): ?>
+        <div class="nav-drop">
+          <a href="<?= e($href) ?>" data-section="<?= e($key) ?>" aria-haspopup="true"<?= $active ? ' class="active" aria-current="page"' : '' ?>><?= e($label) ?><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+          <div class="nav-sub" aria-label="Servicios">
+            <?php foreach (all_services() as $sv): ?>
+              <a href="<?= url('servicios/' . $sv['slug']) ?>"><span class="nav-sub-ic"><?= icon($sv['icon'], 20) ?></span><span><strong><?= e($sv['title']) ?></strong><small><?= e($sv['short']) ?></small></span></a>
+            <?php endforeach; ?>
+            <a class="nav-sub-all" href="<?= url('servicios') ?>">Ver todos los servicios <?= icon('arrow-right', 16) ?></a>
+          </div>
+        </div>
+        <?php else: ?>
         <a href="<?= e($href) ?>" data-section="<?= e($key) ?>"<?= $active ? ' class="active" aria-current="page"' : '' ?>><?= e($label) ?></a>
+        <?php endif; ?>
       <?php endforeach; ?>
       <a class="btn nav-cv" href="<?= e($ctaHref) ?>"><?= e($ctaText) ?></a>
     </nav>

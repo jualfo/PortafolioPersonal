@@ -58,7 +58,7 @@ $faqs = [
     <div class="badge-clients">
       <p class="badge-title">Empresas que confían</p>
       <ul class="trust-logos">
-        <?php foreach ($badgeClients as $bc): $mark = $bc['isotype'] ?: null; ?>
+        <?php foreach ($badgeClients as $bc): $mark = $bc['isotype'] ?: ($bc['logo'] ?: null); ?>
           <li title="<?= e($bc['name']) ?>"><?php if ($mark): ?><img src="<?= e(upload_url($mark, 96, 96)) ?>" alt="Isotipo de <?= e($bc['name']) ?>" width="36" height="36" loading="lazy"><?php else: ?><span class="initials" role="img" aria-label="<?= e($bc['name']) ?>"><?= e(client_initials($bc['name'])) ?></span><?php endif; ?></li>
         <?php endforeach; ?>
         <?php if ($clientCount > count($badgeClients)): ?><li class="plus" aria-label="y <?= $clientCount - count($badgeClients) ?> más">+<?= $clientCount - count($badgeClients) ?></li><?php endif; ?>
@@ -82,8 +82,9 @@ $faqs = [
   </div>
   <div class="service-grid" data-stagger="fade-up" data-step="90">
     <?php foreach ($services as $s): ?>
-      <a class="card service-card" href="<?= url('servicios/' . $s['slug']) ?>">
-        <div class="service-top"><span class="icon-box" data-icon="<?= e($s['icon']) ?>"><?= icon($s['icon'], 28) ?></span><span class="round-arrow"><?= icon('arrow-up-right', 18) ?></span></div>
+      <a class="card service-card" href="<?= url('servicios/' . $s['slug']) ?>" data-hairline-card>
+        <span class="round-arrow"><?= icon('arrow-up-right', 18) ?></span>
+        <div class="svc-figure" data-hairline="<?= e(hairline_for($s['icon'])) ?>" role="img" aria-label="Ilustración animada: <?= e($s['title']) ?>"></div>
         <div><h3><?= e($s['title']) ?></h3><p><?= e($s['short']) ?></p></div>
       </a>
     <?php endforeach; ?>
@@ -203,8 +204,9 @@ $faqs = [
   <div class="logo-carousel" data-reveal="fade" data-logo-focus>
     <div class="logo-track">
       <?php for ($r = 0; $r < 2; $r++): foreach ($clients as $c): ?>
-        <?php $inner = $c['logo'] ? '<img src="' . e(upload_url($c['logo'], 340, 0)) . '" alt="Logo de ' . e($c['name']) . '" height="44" loading="lazy">' : '<span class="logo-text">' . icon('logo', 26) . e($c['name']) . '</span>'; ?>
-        <?php if ($c['website']): ?><a class="logo-item" href="<?= e($c['website']) ?>" target="_blank" rel="noopener"<?= $r ? ' tabindex="-1" aria-hidden="true"' : '' ?>><?= $inner ?></a><?php else: ?><div class="logo-item"<?= $r ? ' aria-hidden="true"' : '' ?>><?= $inner ?></div><?php endif; ?>
+        <?php $inner = $c['logo'] ? '<img src="' . e(upload_url($c['logo'], 340, 0)) . '" alt="Logo de ' . e($c['name']) . '" height="56" loading="lazy">' : '<span class="logo-text">' . icon('logo', 26) . e($c['name']) . '</span>'; ?>
+        <?php $cls = 'logo-item' . ($c['logo'] ? ' has-img' : ''); ?>
+        <?php if ($c['website']): ?><a class="<?= $cls ?>" href="<?= e($c['website']) ?>" target="_blank" rel="noopener"<?= $r ? ' tabindex="-1" aria-hidden="true"' : '' ?>><?= $inner ?></a><?php else: ?><div class="<?= $cls ?>"<?= $r ? ' aria-hidden="true"' : '' ?>><?= $inner ?></div><?php endif; ?>
       <?php endforeach; endfor; ?>
     </div>
   </div>
@@ -258,3 +260,5 @@ $faqs = [
     <button class="btn" type="submit">Enviar mensaje</button>
   </form>
 </section>
+
+<script src="<?= asset('js/vendor/hairline.min.js') ?>" defer></script>
