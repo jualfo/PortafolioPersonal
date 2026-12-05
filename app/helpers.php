@@ -226,37 +226,68 @@ function pairs(?string $text): array
     return $out;
 }
 
+/** Formato en línea: **negrita** y [enlace](/ruta o https://...). Todo lo demás se escapa. */
+function format_inline(string $s): string
+{
+    $s = e($s);
+    $s = preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', $s);
+    return preg_replace_callback('/\[([^\]]+)\]\(((?:\/|https:\/\/)[^)\s]*)\)/u', function ($m) {
+        $href = html_entity_decode($m[2], ENT_QUOTES, 'UTF-8');
+        $ext = str_starts_with($href, 'https://');
+        $href = $ext ? $href : url($href);
+        return '<a href="' . e($href) . '"' . ($ext ? ' target="_blank" rel="noopener"' : '') . '>' . $m[1] . '</a>';
+    }, (string)$s);
+}
+
 /**
- * Texto simple a HTML seguro.
- * Párrafos separados por línea en blanco, "## " títulos, "- " listas, **negrita**.
+ * Texto simple a HTML seguro, línea por línea.
+ * "## " subtítulo, "### " sub-subtítulo, "- " lista, línea en blanco separa párrafos,
+ * **negrita** y [texto del enlace](/ruta).
  */
 function format_text(?string $text): string
 {
-    $blocks = preg_split('/\R{2,}/', trim((string)$text));
     $html = '';
-    foreach ($blocks as $b) {
-        $b = trim($b);
-        if ($b === '') {
-            continue;
+    $para = [];
+    $list = [];
+    $flushPara = function () use (&$para, &$html) {
+        if ($para) {
+            $html .= '<p>' . implode('<br>', array_map('format_inline', $para)) . '</p>';
+            $para = [];
         }
-        $inline = fn(string $s) => preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', e($s));
-        if (str_starts_with($b, '## ')) {
-            $html .= '<h2>' . $inline(substr($b, 3)) . '</h2>';
-        } elseif (str_starts_with($b, '### ')) {
-            $html .= '<h3>' . $inline(substr($b, 4)) . '</h3>';
-        } elseif (preg_match('/^- /', $b)) {
-            $items = array_map(fn($l) => '<li>' . $inline(ltrim(substr(trim($l), 1))) . '</li>', lines($b));
-            $html .= '<ul>' . implode('', $items) . '</ul>';
+    };
+    $flushList = function () use (&$list, &$html) {
+        if ($list) {
+            $html .= '<ul>' . implode('', array_map(fn($l) => '<li>' . format_inline($l) . '</li>', $list)) . '</ul>';
+            $list = [];
+        }
+    };
+    foreach (preg_split('/\R/', trim((string)$text)) as $line) {
+        $t = trim($line);
+        if ($t === '') {
+            $flushPara();
+            $flushList();
+        } elseif (preg_match('/^(#{2,3})\s+(.+)$/u', $t, $m)) {
+            $flushPara();
+            $flushList();
+            $tag = strlen($m[1]) === 2 ? 'h2' : 'h3';
+            $html .= "<{$tag}>" . format_inline($m[2]) . "</{$tag}>";
+        } elseif (preg_match('/^[-*]\s+(.+)$/u', $t, $m)) {
+            $flushPara();
+            $list[] = $m[1];
         } else {
-            $html .= '<p>' . nl2br($inline($b), false) . '</p>';
+            $flushList();
+            $para[] = $t;
         }
     }
+    $flushPara();
+    $flushList();
     return $html;
 }
 
 function excerpt(?string $text, int $len = 150): string
 {
-    $t = trim(preg_replace('/\s+/', ' ', str_replace(['##', '**', '- '], '', (string)$text)));
+    $t = preg_replace('/\[([^\]]+)\]\([^)]*\)/u', '$1', (string)$text);
+    $t = trim(preg_replace('/\s+/', ' ', str_replace(['###', '##', '**', '- '], '', $t)));
     return mb_strlen($t) > $len ? mb_substr($t, 0, $len) . '…' : $t;
 }
 
@@ -337,10 +368,43 @@ function upload_abs(?string $file, int $w = 1200, int $h = 630): string
     return str_starts_with($u, 'http') ? $u : site_url(ltrim(substr($u, strlen(base_path())), '/'));
 }
 
+/** Descripciones (texto alternativo) de las fotos de banco usadas en el sitio. */
+function stock_alt(?string $file): ?string
+{
+    static $alts = [
+        '1498050108023-c5249f4df085' => 'Portátil con código en pantalla sobre un escritorio de trabajo',
+        '1512941937669-90a1b58e7e9c' => 'Pantalla de un teléfono inteligente con iconos de aplicaciones',
+        '1551650975-87deedd944c3' => 'Mano sosteniendo un teléfono con una aplicación móvil abierta',
+        '1551288049-bebda4e38f71' => 'Monitor con un tablero de analítica, gráficos e indicadores',
+        '1460925895917-afdab827c52f' => 'Portátil mostrando gráficos de ventas y reportes de gestión',
+        '1454165804606-c3d57bc86b40' => 'Personas revisando documentos y planificando junto a un portátil',
+        '1517245386807-bb43f82c33c4' => 'Reunión de trabajo con portátiles sobre la mesa',
+        '1563013544-824ae1b704d3' => 'Persona pagando en línea con tarjeta de crédito desde un portátil',
+        '1558494949-ef010cbdcc31' => 'Racks de servidores con cableado de red en un centro de datos',
+        '1580106815433-a5b1d1d53d85' => 'Pasillo de un centro de datos con servidores iluminados',
+        '1555066931-4365d14bab8c' => 'Código de programación en un editor sobre fondo oscuro',
+        '1522071820081-009f0129c71c' => 'Equipo de trabajo colaborando con portátiles en una oficina',
+        '1550439062-609e1531270e' => 'Programador frente a tres monitores con código',
+        '1461749280684-dccba630e2f6' => 'Monitor con código fuente de una aplicación web',
+        '1515879218367-8466d910aaa4' => 'Pantalla con líneas de código de un proyecto de software',
+        '1587620962725-abab7fe55159' => 'Portátil abierto con un editor de código en pantalla',
+        '1576091160550-2173dba999ef' => 'Estetoscopio junto a un portátil sobre un escritorio',
+        '1607706189992-eae578626c86' => 'Código HTML y CSS en un editor de desarrollo',
+        '1504639725590-34d0984388bd' => 'Gafas frente a monitores con código de programación',
+        '1556742049-0cfed4f6a45d' => 'Pago con tarjeta en una terminal de punto de venta',
+        '1531297484001-80022131f5a1' => 'Portátil iluminado sobre una superficie oscura',
+    ];
+    if (!$file || !str_starts_with($file, 'stock:')) {
+        return null;
+    }
+    return $alts[substr($file, 6)] ?? null;
+}
+
 /** Imagen subida, foto de banco o recuadro de relleno. */
 function picture(?string $file, string $alt, string $class = '', string $placeholder = 'Imagen', int $w = 1200, int $h = 800, bool $lazy = true): string
 {
     if ($file) {
+        $alt = stock_alt($file) ?? (trim($alt) !== '' ? $alt : 'Imagen');
         return '<img class="' . e($class) . '" src="' . e(upload_url($file, $w, $h)) . '" alt="' . e($alt) . '" width="' . $w . '" height="' . $h . '"' . ($lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"') . '>';
     }
     return '<div class="ph ' . e($class) . '" role="img" aria-label="' . e($alt) . '">' . icon('image', 40) . '<span>' . e($placeholder) . '</span></div>';

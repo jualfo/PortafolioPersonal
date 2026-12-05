@@ -63,17 +63,16 @@ Lanzamiento|Publicación, seguimiento y mejoras',
  'stock:1551288049-bebda4e38f71',
  'Desarrollo sistemas de gestión a la medida de tu operación. Según lo que necesites, el sistema puede enfocarse en tus clientes y ventas (CRM), en tus operaciones internas (ERP) o combinar ambos en una sola plataforma.
 
-## CRM y ERP: ¿cuál es la diferencia?
-- **CRM (gestión de clientes):** contactos, oportunidades, cotizaciones, seguimiento comercial y servicio al cliente. Responde a la pregunta ¿cómo vendemos más y atendemos mejor?
-- **ERP (planificación de recursos):** inventario, compras, facturación, cuentas por cobrar y por pagar, y recursos humanos. Responde a ¿cómo operamos de forma ordenada y sin errores?
+Un **CRM** gestiona la relación con tus clientes: contactos, oportunidades, cotizaciones, seguimiento comercial y servicio posventa. Un **ERP** ordena la operación: inventario, compras, facturación, cuentas por cobrar y por pagar, y recursos humanos. El primero te ayuda a vender más y atender mejor; el segundo, a operar con orden y sin errores.
 
-Muchas empresas empiezan por uno y luego necesitan el otro. Por eso los desarrollo de forma modular: los datos de clientes del CRM alimentan la facturación del ERP sin digitar dos veces.
+Muchas empresas empiezan por uno y luego necesitan el otro. Por eso los desarrollo de forma modular, y los datos de clientes del CRM alimentan la facturación del ERP sin digitar dos veces. Así se adapta el sistema a tu empresa:
 
-## Cómo se adapta a tu empresa
 - Empiezas con los módulos que más necesitas y agregas los demás cuando quieras.
-- Los campos, etapas, permisos y reportes se ajustan a tu forma de trabajar, no al revés.
-- Se integra con tu web, tu tienda en línea, tu correo o WhatsApp, y con otros sistemas mediante APIs.
-- Sin licencias por usuario: el sistema es tuyo y tus datos viven en tu servidor.',
+- Los campos, etapas, permisos y reportes se ajustan a tu forma de trabajar.
+- Se integra con tu web, tu tienda en línea, tu correo o WhatsApp mediante APIs.
+- Sin licencias por usuario: el sistema es tuyo y tus datos viven en tu servidor.
+
+Si quieres profundizar, lee la guía [CRM o ERP: qué sistema necesita tu empresa](/blog/crm-o-erp).',
  'Por qué un sistema a medida',
  'Los sistemas genéricos obligan a cambiar tus procesos y cobran por cada usuario. Uno propio elimina hojas de cálculo sueltas, reduce errores y crece contigo.',
  'Módulos de CRM y ERP según tus necesidades
@@ -176,60 +175,3 @@ Acompañamiento|Seguimiento durante la ejecución',
 ¿Qué recibo al final?|Un informe con hallazgos y un plan de acción priorizado, con estimados de tiempo y costo.
 ¿Puedo contratar solo la asesoría?|Sí. Puedes ejecutar el plan con tu equipo o con otro proveedor; también puedo acompañarte en la ejecución.',
  6, 1, '2026-12-05 16:00:00');
-
-INSERT INTO posts (title, slug, image, excerpt, body, published_at, active, created_at) VALUES
-('Web a medida o WordPress: cómo elegir para tu empresa', 'web-a-medida-o-wordpress', 'stock:1461749280684-dccba630e2f6',
- 'Ventajas, costos y límites de cada opción para que elijas la plataforma correcta.',
- 'Una de las preguntas que más recibo es si conviene un sitio en WordPress o un desarrollo a medida. Las dos opciones son buenas; la clave está en qué necesita tu negocio hoy y hacia dónde quiere crecer.
-
-## Cuándo WordPress es la mejor opción
-- Sitios informativos, blogs y portales con mucho contenido
-- Presupuestos ajustados y tiempos cortos
-- Equipos que quieren publicar sin conocimientos técnicos
-
-WordPress tiene un ecosistema enorme de temas y plugins. Bien configurado, con un hosting adecuado, SSL y actualizaciones al día, es rápido y seguro.
-
-## Cuándo conviene un desarrollo a medida
-- Procesos propios: reservas, cotizaciones, portales de clientes
-- Integraciones con un ERP, un CRM o sistemas internos
-- Requisitos altos de rendimiento o seguridad
-
-Un desarrollo a medida evita cargar plugins que no necesitas y te da control total sobre el código y los datos.
-
-## Mi recomendación
-Empieza por el objetivo del sitio, no por la herramienta. Si el contenido es el centro, WordPress suele ganar. Si el centro es un proceso de tu empresa, un desarrollo a medida te dará más valor a largo plazo.',
- '2026-12-01', 1, '2026-12-05 16:00:00'),
-('CRM o ERP: qué sistema necesita tu empresa', 'crm-o-erp', 'stock:1551288049-bebda4e38f71',
- 'Diferencias entre un CRM y un ERP, y señales de que tu empresa ya necesita uno.',
- 'CRM y ERP son dos de los sistemas de gestión más comunes, y muchas veces se confunden. Los dos ordenan la información de tu empresa, pero resuelven problemas distintos.
-
-## Qué hace un CRM
-Un CRM (Customer Relationship Management) gestiona la relación con tus clientes: contactos, oportunidades de venta, cotizaciones, seguimiento y servicio. Es la herramienta del área comercial.
-
-## Qué hace un ERP
-Un ERP (Enterprise Resource Planning) gestiona la operación: inventario, compras, facturación, cuentas por cobrar y por pagar, y recursos humanos. Es la columna vertebral administrativa.
-
-## Señales de que ya lo necesitas
-- La información vive en hojas de cálculo y chats sueltos
-- Se pierden ventas por falta de seguimiento (CRM)
-- No sabes con certeza cuánto inventario tienes o cuánto te deben (ERP)
-
-## Genérico o a medida
-Los sistemas genéricos sirven para empezar, pero cobran por usuario y obligan a adaptar tu proceso al software. Un sistema a medida se ajusta a tu forma de trabajar, conecta ventas y operaciones en un mismo lugar y guarda tus datos en tu servidor.',
- '2026-11-20', 1, '2026-12-05 16:00:00'),
-('Apps multiplataforma: una app para Android e iOS', 'apps-multiplataforma', 'stock:1607706189992-eae578626c86',
- 'Por qué una sola base de código puede ahorrar tiempo y dinero a tu empresa.',
- 'Las aplicaciones multiplataforma se desarrollan una sola vez y se publican en Android e iOS. Tecnologías como Flutter permiten lograr un rendimiento y una experiencia muy cercanos a una app nativa.
-
-## Ventajas para una empresa
-- **Un solo código** para todas las plataformas
-- Menor costo de desarrollo y mantenimiento
-- Actualizaciones más rápidas
-- Acceso a funciones del teléfono: cámara, notificaciones, ubicación
-
-## Cuándo elegir una app multiplataforma
-Para apps corporativas, de gestión interna, de ventas, de servicio al cliente o de comunicación en tiempo real, el enfoque multiplataforma es la opción más eficiente para la mayoría de las empresas.
-
-## La parte invisible: la API
-Toda app útil depende de un backend seguro. Diseñar bien las APIs REST desde el inicio es lo que permite que la app crezca sin problemas y se conecte con tus otros sistemas.',
- '2026-11-10', 1, '2026-12-05 16:00:00');

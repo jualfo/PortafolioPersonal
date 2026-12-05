@@ -11,7 +11,7 @@
             <textarea id="<?= $fid ?>" name="<?= e($name) ?>" rows="4"><?= e($v) ?></textarea>
           <?php elseif ($type === 'image'): ?>
             <div class="img-field">
-              <img id="pv_<?= e($name) ?>" class="preview" src="<?= e((string)profile_photo()) ?>" alt=""<?= profile_photo() ? '' : ' hidden' ?>>
+              <img id="pv_<?= e($name) ?>" class="preview" alt="Vista previa de la imagen" src="<?= e((string)profile_photo()) ?>"<?= profile_photo() ? '' : ' hidden' ?>>
               <div>
                 <input type="file" id="<?= $fid ?>" name="<?= e($name) ?>" accept="image/jpeg,image/png,image/webp" data-preview="pv_<?= e($name) ?>">
                 <?php if (setting('photo') !== ''): ?><label class="check small"><input type="checkbox" name="<?= e($name) ?>_remove" value="1"> Quitar la foto subida</label><?php endif; ?>

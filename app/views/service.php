@@ -4,13 +4,13 @@
 <section class="section wrap detail-layout">
   <aside class="sidebar">
     <div class="card side-menu">
-      <h2 class="side-title">Mis servicios</h2>
+      <p class="side-title">Mis servicios</p>
       <?php foreach ($services as $sv): ?>
         <a href="<?= url('servicios/' . $sv['slug']) ?>"<?= $sv['slug'] === $s['slug'] ? ' class="active" aria-current="page"' : '' ?>><?= e($sv['title']) ?><?= icon('arrow-up-right', 16) ?></a>
       <?php endforeach; ?>
     </div>
     <div class="card side-cta">
-      <h3>Empieza hoy con tu proyecto</h3>
+      <p class="side-cta-title">Empieza hoy con tu proyecto</p>
       <a class="btn" href="<?= e(phone_href(setting('phone'))) ?>"><?= icon('phone', 18) ?><?= e(setting('phone')) ?></a>
       <a class="side-mail" href="<?= url('/') ?>#contacto">o escríbeme por el formulario</a>
     </div>
@@ -30,7 +30,7 @@
         <?php if (pairs($s['features'])): ?>
           <div class="card feature-row">
             <?php foreach (pairs($s['features']) as [$t, $d]): ?>
-              <div class="feature"><span class="icon-box sm"><?= icon($s['icon'], 22) ?></span><div><h3><?= e($t) ?></h3><?php if ($d): ?><p><?= e($d) ?></p><?php endif; ?></div></div>
+              <div class="feature"><span class="icon-box sm"><?= icon($s['icon'], 22) ?></span><div><p class="feature-title"><?= e($t) ?></p><?php if ($d): ?><p><?= e($d) ?></p><?php endif; ?></div></div>
             <?php endforeach; ?>
           </div>
         <?php endif; ?>
@@ -58,7 +58,7 @@
         <p class="muted">Un proceso ordenado, con comunicación constante y mejoras en cada etapa.</p>
         <div class="steps">
           <?php foreach (pairs($s['process']) as $i => [$t, $d]): ?>
-            <div class="card step"><span class="step-n"><?= sprintf('%02d', $i + 1) ?></span><h3><?= e($t) ?></h3><p class="muted"><?= e($d) ?></p></div>
+            <div class="card step"><span class="step-n" aria-hidden="true"><?= sprintf('%02d', $i + 1) ?></span><p class="step-title"><?= e($t) ?></p><p class="muted"><?= e($d) ?></p></div>
           <?php endforeach; ?>
         </div>
       </div>

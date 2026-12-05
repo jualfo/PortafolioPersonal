@@ -52,7 +52,7 @@ $faqs = [
     <?php if ($heroCustom && $photo): ?>
       <img class="hero-cutout" src="<?= e($photo) ?>" alt="<?= e(setting('full_name')) ?>, <?= e(mb_strtolower(setting('role'))) ?>" width="420" height="560" fetchpriority="high">
     <?php else: ?>
-      <img class="hero-mark" src="<?= asset('img/logo/logo-jj-dark.svg') ?>" alt="" width="260" height="260" aria-hidden="true">
+      <img class="hero-mark" src="<?= asset('img/logo/logo-jj-dark.svg') ?>" alt="Monograma JJ de <?= e(setting('name')) ?>" width="260" height="260">
     <?php endif; ?>
     <div class="badge-years"><strong><?= e(setting('years')) ?></strong><span>Años de<br>experiencia</span></div>
     <div class="badge-clients">
@@ -126,7 +126,7 @@ $faqs = [
   <h2 id="t-tools">Las herramientas con las que <span class="g">desarrollo</span></h2>
   <ul class="tool-grid">
     <?php foreach ($tools as [$n, $sub, $cat, $abbr, $bg]): ?>
-      <li class="card tool"><span class="tool-ic" style="background: <?= e($bg) ?>" aria-hidden="true"><?= e($abbr) ?></span><div><h3><?= e($n) ?></h3><p><?= e($sub) ?></p></div><span class="tool-tag"><?= e($cat) ?></span></li>
+      <li class="card tool"><span class="tool-ic" style="background: <?= e($bg) ?>" aria-hidden="true"><?= e($abbr) ?></span><div><p class="tool-name"><?= e($n) ?></p><p><?= e($sub) ?></p></div><span class="tool-tag"><?= e($cat) ?></span></li>
     <?php endforeach; ?>
   </ul>
 </section>
@@ -180,7 +180,7 @@ $faqs = [
         <div class="stars" role="img" aria-label="<?= (int)$t['rating'] ?> de 5 estrellas"><?= str_repeat('★', max(1, min(5, (int)$t['rating']))) ?></div>
         <blockquote>“<?= e($t['quote']) ?>”</blockquote>
         <figcaption>
-          <?php if ($t['photo']): ?><img src="<?= e(upload_url($t['photo'], 120, 120)) ?>" alt="" class="avatar" width="52" height="52" loading="lazy"><?php else: ?><span class="avatar" aria-hidden="true"></span><?php endif; ?>
+          <?php if ($t['photo']): ?><img src="<?= e(upload_url($t['photo'], 120, 120)) ?>" alt="Foto de <?= e($t['name']) ?>" class="avatar" width="52" height="52" loading="lazy"><?php else: ?><span class="avatar" aria-hidden="true"></span><?php endif; ?>
           <div><strong><?= e($t['name']) ?></strong><span><?= e($t['role']) ?></span></div>
         </figcaption>
       </figure>
@@ -198,7 +198,7 @@ $faqs = [
   <div class="logo-carousel">
     <div class="logo-track">
       <?php for ($r = 0; $r < 2; $r++): foreach ($clients as $c): ?>
-        <?php $inner = $c['logo'] ? '<img src="' . e(upload_url($c['logo'], 340, 0)) . '" alt="' . ($r ? '' : 'Logo de ' . e($c['name'])) . '" height="44" loading="lazy">' : '<span class="logo-text">' . icon('logo', 26) . e($c['name']) . '</span>'; ?>
+        <?php $inner = $c['logo'] ? '<img src="' . e(upload_url($c['logo'], 340, 0)) . '" alt="Logo de ' . e($c['name']) . '" height="44" loading="lazy">' : '<span class="logo-text">' . icon('logo', 26) . e($c['name']) . '</span>'; ?>
         <?php if ($c['website']): ?><a class="logo-item" href="<?= e($c['website']) ?>" target="_blank" rel="noopener"<?= $r ? ' tabindex="-1" aria-hidden="true"' : '' ?>><?= $inner ?></a><?php else: ?><div class="logo-item"<?= $r ? ' aria-hidden="true"' : '' ?>><?= $inner ?></div><?php endif; ?>
       <?php endforeach; endfor; ?>
     </div>

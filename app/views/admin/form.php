@@ -16,7 +16,7 @@
           <select id="<?= $fid ?>" name="<?= e($name) ?>"><?php foreach (($f[5])() as $k => $lbl): ?><option value="<?= e($k) ?>"<?= (string)$k === (string)$v ? ' selected' : '' ?>><?= e($lbl) ?></option><?php endforeach; ?></select>
         <?php elseif ($type === 'image'): ?>
           <div class="img-field">
-            <img id="pv_<?= e($name) ?>" class="preview" src="<?= $v ? e(upload_url($v)) : '' ?>" alt=""<?= $v ? '' : ' hidden' ?>>
+            <img id="pv_<?= e($name) ?>" class="preview" alt="Vista previa de la imagen" src="<?= $v ? e(upload_url($v)) : '' ?>"<?= $v ? '' : ' hidden' ?>>
             <div>
               <input type="file" id="<?= $fid ?>" name="<?= e($name) ?>" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" data-preview="pv_<?= e($name) ?>">
               <?php if ($v): ?><label class="check small"><input type="checkbox" name="<?= e($name) ?>_remove" value="1"> Quitar imagen actual</label><?php endif; ?>

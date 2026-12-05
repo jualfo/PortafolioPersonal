@@ -1,4 +1,4 @@
-<section class="page-hero">
+<section class="page-hero<?= !empty($heroClass) ? ' ' . e($heroClass) : '' ?>">
   <div class="wrap">
     <h1><?= $heading ?></h1>
     <nav class="crumbs" aria-label="Ruta">

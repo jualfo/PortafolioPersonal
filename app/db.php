@@ -50,7 +50,7 @@ function table_exists(string $table): bool
     }
 }
 
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 /**
  * Instala o actualiza la base de datos automáticamente.
@@ -63,6 +63,7 @@ function ensure_schema(): void
         run_sql_file('schema.sql');
         run_sql_file('seed.sql');
         run_sql_file('seed_content.sql');
+        run_sql_file('seed_posts.sql');
         q('INSERT INTO settings (name, value) VALUES (?, ?)', ['schema_version', (string)SCHEMA_VERSION]);
         return;
     }
@@ -87,6 +88,15 @@ function ensure_schema(): void
         }
         q("UPDATE settings SET value = 'jjimenezsalazar27@gmail.com' WHERE name = 'email' AND value = 'j.jualfo@gmail.com'");
         set_schema_version(3);
+    }
+    if ($v < 4) {
+        // 15 artículos optimizados para SEO y servicio CRM/ERP sin subtítulos en la introducción
+        q("DELETE FROM posts WHERE created_at IN ('2026-12-05 15:00:00', '2026-12-05 16:00:00')");
+        if (!(int)val("SELECT COUNT(*) FROM posts WHERE created_at = '2026-12-05 17:00:00'")) {
+            run_sql_file('seed_posts.sql');
+        }
+        run_sql_file('migrate_v4.sql');
+        set_schema_version(4);
     }
 }
 

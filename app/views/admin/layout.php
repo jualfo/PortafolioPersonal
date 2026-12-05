@@ -15,7 +15,7 @@ $cur = $mod['key'] ?? ($title === 'Mensajes' || $title === 'Mensaje' ? 'mensajes
 <body>
 <div class="admin">
   <aside class="side" id="side">
-    <a class="brand" href="<?= admin_url() ?>"><img class="mark-img" src="<?= asset('img/logo/logo-jj-app.svg') ?>" alt="" width="34" height="34">Panel</a>
+    <a class="brand" href="<?= admin_url() ?>"><img class="mark-img" src="<?= asset('img/logo/logo-jj-app.svg') ?>" alt="Logo JJ" width="34" height="34">Panel</a>
     <nav aria-label="Panel">
       <a href="<?= admin_url() ?>"<?= $cur === '' && $title === 'Inicio' ? ' class="on"' : '' ?>><?= icon('grid', 18) ?>Inicio</a>
       <a href="<?= admin_url('mensajes') ?>"<?= $cur === 'mensajes' ? ' class="on"' : '' ?>><?= icon('mail', 18) ?>Mensajes<?php if ($unread): ?><span class="count"><?= $unread ?></span><?php endif; ?></a>

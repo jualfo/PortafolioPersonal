@@ -2,7 +2,7 @@
 <section class="section wrap detail-layout">
   <aside class="sidebar">
     <div class="card info-card">
-      <h2 class="side-title">Detalles del proyecto</h2>
+      <p class="side-title">Detalles del proyecto</p>
       <?php if ($p['client_name']): ?><div><span>Cliente</span><strong><?= e($p['client_name']) ?></strong></div><?php endif; ?>
       <?php if ($p['category']): ?><div><span>Categoría</span><strong><?= e($p['category']) ?></strong></div><?php endif; ?>
             <?php if ($p['client_site']): ?><a class="side-link" href="<?= e($p['client_site']) ?>" target="_blank" rel="noopener">Sitio de <?= e($p['client_name']) ?></a><?php endif; ?>

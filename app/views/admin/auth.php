@@ -11,7 +11,7 @@
 </head>
 <body class="auth-body">
 <form class="auth-card" method="post">
-  <img src="<?= asset('img/logo/logo-jj-app.svg') ?>" alt="" width="56" height="56">
+  <img src="<?= asset('img/logo/logo-jj-app.svg') ?>" alt="Logo JJ" width="56" height="56">
   <?php if ($mode === 'setup'): ?>
     <h1>Crea tu cuenta de administrador</h1>
     <p class="hint">Esta pantalla solo aparece una vez, cuando todavía no hay ningún usuario.</p>
