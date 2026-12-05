@@ -50,7 +50,7 @@ function table_exists(string $table): bool
     }
 }
 
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 /**
  * Instala o actualiza la base de datos automáticamente.
@@ -102,6 +102,25 @@ function ensure_schema(): void
         // El logo muestra el nombre completo
         q("UPDATE settings SET value = 'Julio Jiménez' WHERE name = 'logo_text' AND value = 'Julio'");
         set_schema_version(5);
+    }
+    if ($v < 6) {
+        // Isotipos para el recuadro «Empresas que confían» y nueva lista de clientes del carrusel
+        $cols = array_map('strtolower', array_keys(row('SELECT * FROM clients LIMIT 1') ?? []));
+        if (!$cols) {
+            $cols = db()->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite'
+                ? array_column(rows('PRAGMA table_info(clients)'), 'name')
+                : array_column(rows('SHOW COLUMNS FROM clients'), 'Field');
+        }
+        if (!in_array('isotype', $cols, true)) {
+            db()->exec('ALTER TABLE clients ADD COLUMN isotype VARCHAR(120) NULL');
+        }
+        if (!in_array('in_badge', $cols, true)) {
+            db()->exec('ALTER TABLE clients ADD COLUMN in_badge TINYINT(1) NOT NULL DEFAULT 0');
+        }
+        if (!(int)val("SELECT COUNT(*) FROM clients WHERE name = 'Gander Corporation'")) {
+            run_sql_file('migrate_v6.sql');
+        }
+        set_schema_version(6);
     }
 }
 

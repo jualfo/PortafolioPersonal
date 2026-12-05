@@ -45,6 +45,8 @@ CREATE TABLE clients (
   logo VARCHAR(120) NULL,
   website VARCHAR(255) NULL,
   in_carousel TINYINT(1) NOT NULL DEFAULT 1,
+  isotype VARCHAR(120) NULL,
+  in_badge TINYINT(1) NOT NULL DEFAULT 0,
   sort INT NOT NULL DEFAULT 0,
   active TINYINT(1) NOT NULL DEFAULT 1,
   created_at DATETIME NOT NULL

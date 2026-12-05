@@ -57,7 +57,12 @@ $faqs = [
     <div class="badge-years"><strong><?= e(setting('years')) ?></strong><span>Años de<br>experiencia</span></div>
     <div class="badge-clients">
       <p class="badge-title">Empresas que confían</p>
-      <div class="avatars" aria-hidden="true"><span></span><span></span><span></span><span></span><span class="plus">+<?= max(0, $clientCount) ?></span></div>
+      <ul class="trust-logos">
+        <?php foreach ($badgeClients as $bc): $mark = $bc['isotype'] ?: null; ?>
+          <li title="<?= e($bc['name']) ?>"><?php if ($mark): ?><img src="<?= e(upload_url($mark, 96, 96)) ?>" alt="Isotipo de <?= e($bc['name']) ?>" width="36" height="36" loading="lazy"><?php else: ?><span class="initials" role="img" aria-label="<?= e($bc['name']) ?>"><?= e(client_initials($bc['name'])) ?></span><?php endif; ?></li>
+        <?php endforeach; ?>
+        <?php if ($clientCount > count($badgeClients)): ?><li class="plus" aria-label="y <?= $clientCount - count($badgeClients) ?> más">+<?= $clientCount - count($badgeClients) ?></li><?php endif; ?>
+      </ul>
     </div>
   </div>
 </section>
@@ -195,7 +200,7 @@ $faqs = [
 <?php if ($clients): ?>
 <section class="logos-band" aria-labelledby="t-clientes">
   <div class="wrap"><h2 class="logos-title" id="t-clientes">Empresas con las que he trabajado</h2></div>
-  <div class="logo-carousel" data-reveal="fade">
+  <div class="logo-carousel" data-reveal="fade" data-logo-focus>
     <div class="logo-track">
       <?php for ($r = 0; $r < 2; $r++): foreach ($clients as $c): ?>
         <?php $inner = $c['logo'] ? '<img src="' . e(upload_url($c['logo'], 340, 0)) . '" alt="Logo de ' . e($c['name']) . '" height="44" loading="lazy">' : '<span class="logo-text">' . icon('logo', 26) . e($c['name']) . '</span>'; ?>

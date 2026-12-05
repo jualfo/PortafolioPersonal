@@ -13,9 +13,9 @@
     <tr>
       <?php foreach ($mod['list'] as $col => $label): $v = $it[$col] ?? ''; ?>
         <td data-label="<?= e($label) ?>">
-          <?php if (in_array($col, ['image', 'photo', 'logo'], true)): ?>
-            <?php if ($v): ?><img class="thumb<?= $col === 'logo' ? ' logo' : '' ?>" src="<?= e(upload_url($v)) ?>" alt="Miniatura"><?php else: ?><span class="thumb none"><?= icon('image', 18) ?></span><?php endif; ?>
-          <?php elseif (in_array($col, ['active', 'in_carousel'], true)): ?>
+          <?php if (in_array($col, ['image', 'photo', 'logo', 'isotype'], true)): ?>
+            <?php if ($v): ?><img class="thumb<?= in_array($col, ['logo', 'isotype'], true) ? ' logo' : '' ?>" src="<?= e(upload_url($v)) ?>" alt="Miniatura"><?php else: ?><span class="thumb none"><?= icon('image', 18) ?></span><?php endif; ?>
+          <?php elseif (in_array($col, ['active', 'in_carousel', 'in_badge'], true)): ?>
             <span class="tag <?= $v ? 'yes' : 'no' ?>"><?= $v ? 'Sí' : 'No' ?></span>
           <?php elseif ($col === 'published_at'): ?>
             <?= e(date('d/m/Y', strtotime((string)$v))) ?>

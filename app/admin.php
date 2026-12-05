@@ -41,12 +41,14 @@ function admin_modules(): array
         'clientes' => [
             'table' => 'clients', 'label' => 'Clientes y logos', 'singular' => 'cliente', 'icon' => 'logo',
             'order' => 'sort, id',
-            'list' => ['logo' => 'Logo', 'name' => 'Nombre', 'in_carousel' => 'En carrusel', 'active' => 'Activo'],
+            'list' => ['logo' => 'Logo', 'isotype' => 'Isotipo', 'name' => 'Nombre', 'in_carousel' => 'Carrusel', 'in_badge' => 'Recuadro', 'active' => 'Activo'],
             'fields' => [
                 ['name', 'Nombre del cliente', 'text', true],
-                ['logo', 'Logo', 'image', false, 'PNG o SVG con fondo transparente. En la web se muestra en gris y toma color al pasar el mouse.'],
+                ['logo', 'Logo completo (carrusel)', 'image', false, 'Logo oficial horizontal, PNG o SVG con fondo transparente. En la web se ve en gris y toma su color al pasar el cursor o al llegar al centro de la pantalla.'],
+                ['isotype', 'Isotipo (símbolo)', 'image', false, 'Solo el símbolo de la marca, cuadrado, PNG o SVG. Se usa en el recuadro «Empresas que confían» de la portada.'],
                 ['website', 'Sitio web del cliente', 'url', false],
                 ['in_carousel', 'Mostrar en el carrusel de logos', 'checkbox', false],
+                ['in_badge', 'Mostrar en «Empresas que confían» (máx. 4)', 'checkbox', false],
                 ['sort', 'Orden', 'number', false],
                 ['active', 'Activo', 'checkbox', false],
             ],

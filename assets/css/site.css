@@ -476,3 +476,24 @@ html.js [data-reveal="spin-in"]:not(.is-visible) .ring { transform: rotate(-90de
 @keyframes ic-blink { 0% { opacity: 1; } 50% { opacity: .35; } 100% { opacity: 1; } }
 @keyframes ic-spin { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
 @media (prefers-reduced-motion: reduce) { .service-card .icon-box, .service-card .icon-box .ic, .service-card .icon-box .ic * { animation: none !important; } }
+
+/* ============ Recuadro «Empresas que confían» con isotipos ============ */
+.trust-logos { list-style: none; margin: 0; padding: 0; display: flex; }
+.trust-logos li { width: 38px; height: 38px; border-radius: 50%; background: #fff; border: 2px solid var(--text); margin-left: -10px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.trust-logos li:first-child { margin-left: 0; }
+.trust-logos li img { width: 76%; height: 76%; object-fit: contain; }
+.trust-logos .initials { font-size: 11px; font-weight: 800; color: var(--bg); letter-spacing: -.02em; }
+.trust-logos li:nth-child(2) { background: #eaf7f4; }
+.trust-logos li:nth-child(3) { background: #f2f6e6; }
+.trust-logos .plus { background: linear-gradient(135deg, var(--mint), var(--lime)); font-size: 12px; font-weight: 700; color: var(--bg); width: auto; min-width: 38px; padding: 0 8px; border-radius: 19px; }
+
+/* ============ Carrusel de logos: gris → color (cursor o centro de la pantalla) ============ */
+.logo-item img { filter: grayscale(1) brightness(1.15) contrast(.9); opacity: .55; transition: filter .6s ease, opacity .6s ease, transform .6s ease; }
+.logo-item .logo-text { color: rgba(248,248,248,.45); transition: color .6s ease, transform .6s ease; }
+.logo-item .logo-text .ic { transition: color .6s ease; }
+.logo-item:hover img, .logo-item.is-center img { filter: none; opacity: 1; transform: scale(1.06); }
+.logo-item:hover .logo-text, .logo-item.is-center .logo-text { color: var(--text); transform: scale(1.04); }
+.logo-item:hover .logo-text .ic, .logo-item.is-center .logo-text .ic { color: var(--mint); }
+.logo-carousel { padding: 36px 0; }
+.logo-item { height: 60px; }
+.logo-item img { height: 48px; max-width: 190px; }

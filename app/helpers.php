@@ -89,6 +89,19 @@ function setting(string $key): string
     return (string)(settings_defaults()[$key] ?? '');
 }
 
+/** Iniciales de una empresa para el recuadro de confianza cuando aún no hay isotipo (p. ej. «ISM», «C»). */
+function client_initials(string $name): string
+{
+    $skip = ['de', 'del', 'la', 'las', 'los', 'y', 'el', 'corporation', 'dominicana', 'group', 'grupo'];
+    $out = '';
+    foreach (preg_split('/\s+/u', trim($name)) as $w) {
+        if ($w !== '' && !in_array(mb_strtolower($w), $skip, true)) {
+            $out .= mb_strtoupper(mb_substr($w, 0, 1));
+        }
+    }
+    return mb_substr($out ?: mb_strtoupper(mb_substr($name, 0, 1)), 0, 3);
+}
+
 function phone_href(string $phone): string
 {
     $d = preg_replace('/\D/', '', $phone);

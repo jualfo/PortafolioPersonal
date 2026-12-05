@@ -2,13 +2,14 @@
 -- Todo se puede editar o borrar desde el panel. Las imágenes "stock:..." son fotos de Unsplash
 -- (licencia libre) que el servidor descarga y guarda en uploads/stock la primera vez.
 
-INSERT INTO clients (name, logo, website, in_carousel, sort, active, created_at) VALUES
-('CEDIMAT', NULL, 'https://cedimat.com', 1, 1, 1, '2026-12-05 15:00:00'),
-('Grupo ISM · Kola Real', NULL, NULL, 1, 2, 1, '2026-12-05 15:00:00'),
-('H&D Marketing', NULL, NULL, 1, 3, 1, '2026-12-05 15:00:00'),
-('Grupo Saavedra', NULL, NULL, 1, 4, 1, '2026-12-05 15:00:00'),
-('Creativa', NULL, NULL, 1, 5, 1, '2026-12-05 15:00:00'),
-('J2 Group', NULL, NULL, 1, 6, 1, '2026-12-05 15:00:00');
+INSERT INTO clients (name, logo, website, in_carousel, isotype, in_badge, sort, active, created_at) VALUES
+('Industrias San Miguel del Caribe', NULL, NULL, 1, NULL, 1, 1, 1, '2026-12-05 18:00:00'),
+('CEDIMAT', NULL, 'https://cedimat.com', 1, NULL, 1, 2, 1, '2026-12-05 18:00:00'),
+('Gander Corporation', NULL, NULL, 1, NULL, 1, 3, 1, '2026-12-05 18:00:00'),
+('Kola Real', NULL, NULL, 1, NULL, 0, 4, 1, '2026-12-05 18:00:00'),
+('Orange Dominicana', NULL, NULL, 1, NULL, 1, 5, 1, '2026-12-05 18:00:00'),
+('H&D Marketing', NULL, NULL, 0, NULL, 0, 6, 1, '2026-12-05 18:00:00'),
+('Creativa', NULL, NULL, 0, NULL, 0, 7, 1, '2026-12-05 18:00:00');
 
 INSERT INTO projects (title, slug, category, client_id, image, summary, body, project_url, sort, active, created_at) VALUES
 ('App de comunicación paciente–médico', 'app-comunicacion-paciente-medico', 'App móvil · Tiempo real', (SELECT id FROM clients WHERE name = 'CEDIMAT'), 'stock:1576091160550-2173dba999ef',
@@ -30,7 +31,7 @@ Agilizar la comunicación dentro del hospital protegiendo en todo momento los da
 - Optimización de velocidad de carga
 - Refuerzo de seguridad y protocolos
 - Mejor organización de las áreas médicas y servicios', NULL, 2, 1, '2026-12-05 15:00:00'),
-('Apps corporativas con Ionic', 'apps-corporativas-ionic', 'App móvil · Procesos internos', (SELECT id FROM clients WHERE name = 'Grupo ISM · Kola Real'), 'stock:1512941937669-90a1b58e7e9c',
+('Apps corporativas con Ionic', 'apps-corporativas-ionic', 'App móvil · Procesos internos', (SELECT id FROM clients WHERE name = 'Industrias San Miguel del Caribe'), 'stock:1512941937669-90a1b58e7e9c',
  'Soluciones móviles corporativas para optimizar la gestión de procesos internos.',
  'Programación de soluciones móviles corporativas con el framework Ionic para optimizar la gestión de procesos internos, junto con herramientas web para las áreas comercial y operativa.
 

@@ -131,6 +131,31 @@
     window.addEventListener('beforeprint', function () { revealEls.forEach(function (el) { el.classList.add('is-visible'); }); });
   }
 
+
+  // ===== Carrusel de logos: el logo que pasa por el centro de la pantalla toma color =====
+  document.querySelectorAll('[data-logo-focus]').forEach(function (car) {
+    var items = car.querySelectorAll('.logo-item');
+    if (!items.length) return;
+    var running = false;
+    function frame() {
+      if (!running) return;
+      var mid = window.innerWidth / 2, zone = Math.max(110, window.innerWidth * 0.12);
+      for (var i = 0; i < items.length; i++) {
+        var r = items[i].getBoundingClientRect();
+        var c = r.left + r.width / 2;
+        items[i].classList.toggle('is-center', Math.abs(c - mid) < zone);
+      }
+      requestAnimationFrame(frame);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        var vis = en[0].isIntersecting;
+        if (vis && !running) { running = true; requestAnimationFrame(frame); }
+        if (!vis) running = false;
+      }).observe(car);
+    }
+  });
+
   // Carrusel de testimonios
   document.querySelectorAll('[data-slider]').forEach(function (box) {
     var slides = Array.prototype.slice.call(box.querySelectorAll('.slide'));

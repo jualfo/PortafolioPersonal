@@ -52,6 +52,7 @@ function site_home(): never
         'testimonials' => rows('SELECT * FROM testimonials WHERE active = 1 ORDER BY sort, id DESC'),
         'clients'      => rows('SELECT * FROM clients WHERE active = 1 AND in_carousel = 1 ORDER BY sort, id'),
         'clientCount'  => (int)val('SELECT COUNT(*) FROM clients WHERE active = 1'),
+        'badgeClients' => rows('SELECT name, logo, isotype FROM clients WHERE active = 1 AND in_badge = 1 ORDER BY sort, id LIMIT 4'),
         'posts'        => rows('SELECT * FROM posts WHERE active = 1 AND published_at <= ? ORDER BY published_at DESC, id DESC LIMIT 3', [date('Y-m-d')]),
         'flash'        => flashes(),
         'old'          => $_SESSION['old_contact'] ?? [],
