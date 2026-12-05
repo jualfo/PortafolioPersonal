@@ -1,0 +1,47 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/app/bootstrap.php';
+
+$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$path = rawurldecode($path);
+if (base_path() !== '' && str_starts_with($path, base_path())) {
+    $path = substr($path, strlen(base_path()));
+}
+$path = trim($path, '/');
+if ($path === 'index.php') {
+    $path = '';
+}
+$seg = $path === '' ? [] : explode('/', $path);
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+// Panel admin: solo existe en la ruta secreta de config.php
+$adminSlug = (string)cfg('admin_slug', '');
+if ($adminSlug !== '' && strlen($adminSlug) >= 8 && ($seg[0] ?? '') === $adminSlug) {
+    require APP . '/admin.php';
+    admin_dispatch(array_slice($seg, 1), $method);
+    exit;
+}
+
+require APP . '/site.php';
+
+switch (true) {
+    case $seg === []:
+        site_home();
+    case $seg === ['contacto'] && $method === 'POST':
+        site_contact();
+    case $seg === ['servicios']:
+        site_services();
+    case count($seg) === 2 && $seg[0] === 'servicios':
+        site_service($seg[1]);
+    case $seg === ['portafolio']:
+        site_projects();
+    case count($seg) === 2 && $seg[0] === 'portafolio':
+        site_project($seg[1]);
+    case $seg === ['blog']:
+        site_blog();
+    case count($seg) === 2 && $seg[0] === 'blog':
+        site_post($seg[1]);
+    default:
+        not_found();
+}

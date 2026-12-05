@@ -1,0 +1,9 @@
+# Las subidas son solo imágenes: nunca se ejecuta código aquí
+Options -Indexes
+<FilesMatch "\.(php|php\d|phtml|phar|pl|py|cgi|sh|html?|js)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+    Header set Content-Security-Policy "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox"
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

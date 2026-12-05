@@ -1,0 +1,23 @@
+<?= view('partials/page-hero', ['heading' => hl($p['title']), 'crumbs' => [['Portafolio', url('portafolio')], [$p['title'], null]]]) ?>
+<section class="section wrap detail-layout">
+  <aside class="sidebar">
+    <div class="card info-card">
+      <h2 class="side-title">Detalles del proyecto</h2>
+      <?php if ($p['client_name']): ?><div><span>Cliente</span><strong><?= e($p['client_name']) ?></strong></div><?php endif; ?>
+      <?php if ($p['category']): ?><div><span>Categoría</span><strong><?= e($p['category']) ?></strong></div><?php endif; ?>
+      <div><span>Fecha</span><strong><?= e(date_es($p['created_at'])) ?></strong></div>
+      <?php if ($p['project_url']): ?><a class="btn" href="<?= e($p['project_url']) ?>" target="_blank" rel="noopener">Ver proyecto en línea <?= icon('arrow-up-right', 16) ?></a><?php endif; ?>
+    </div>
+  </aside>
+  <article class="detail-main">
+    <?= picture($p['image'], $p['title'], 'detail-img', 'Imagen del proyecto') ?>
+    <?php if ($p['summary']): ?><p class="quote"><?= e($p['summary']) ?></p><?php endif; ?>
+    <div class="rich"><?= format_text($p['body']) ?></div>
+  </article>
+</section>
+<?php if ($more): ?>
+<section class="section wrap">
+  <h2>Otros <span class="g">proyectos</span></h2>
+  <?= view('partials/project-grid', ['projects' => $more]) ?>
+</section>
+<?php endif; ?>

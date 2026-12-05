@@ -1,0 +1,268 @@
+<?php
+declare(strict_types=1);
+
+function e($v): string
+{
+    return htmlspecialchars((string)($v ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function cfg(string $key, $default = null)
+{
+    $v = $GLOBALS['config'];
+    foreach (explode('.', $key) as $k) {
+        if (!is_array($v) || !array_key_exists($k, $v)) {
+            return $default;
+        }
+        $v = $v[$k];
+    }
+    return $v;
+}
+
+/** Carpeta base (permite instalar en un subdirectorio). */
+function base_path(): string
+{
+    static $b = null;
+    if ($b === null) {
+        $b = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
+    }
+    return $b;
+}
+
+function url(string $path = ''): string
+{
+    return base_path() . '/' . ltrim($path, '/');
+}
+
+function asset(string $path): string
+{
+    $file = ROOT . '/assets/' . ltrim($path, '/');
+    $v = is_file($file) ? '?v=' . filemtime($file) : '';
+    return url('assets/' . ltrim($path, '/')) . $v;
+}
+
+function upload_url(?string $file): string
+{
+    return $file ? url('uploads/' . rawurlencode($file)) : '';
+}
+
+function admin_url(string $path = ''): string
+{
+    return url(cfg('admin_slug') . ($path !== '' ? '/' . ltrim($path, '/') : ''));
+}
+
+function redirect(string $to): never
+{
+    header('Location: ' . $to, true, 303);
+    exit;
+}
+
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">';
+}
+
+function csrf_check(): void
+{
+    $t = $_POST['_csrf'] ?? '';
+    if (!is_string($t) || !hash_equals(csrf_token(), $t)) {
+        http_response_code(400);
+        exit('La sesión expiró. Vuelve atrás, recarga la página e inténtalo de nuevo.');
+    }
+}
+
+function flash(string $type, string $msg): void
+{
+    $_SESSION['flash'][] = ['type' => $type, 'msg' => $msg];
+}
+
+function flashes(): array
+{
+    $f = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+    return $f;
+}
+
+function slugify(string $text): string
+{
+    $text = mb_strtolower(trim($text));
+    $map = ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n', 'à' => 'a', 'è' => 'e', 'ò' => 'o', 'ç' => 'c'];
+    $text = strtr($text, $map);
+    $text = preg_replace('/[^a-z0-9]+/', '-', $text);
+    return trim((string)$text, '-') ?: 'item';
+}
+
+/** Líneas no vacías de un texto. */
+function lines(?string $text): array
+{
+    return array_values(array_filter(array_map('trim', preg_split('/\R/', (string)$text)), 'strlen'));
+}
+
+/** Líneas "título | texto" → [[título, texto], ...] */
+function pairs(?string $text): array
+{
+    $out = [];
+    foreach (lines($text) as $l) {
+        $p = array_map('trim', explode('|', $l, 2));
+        $out[] = [$p[0], $p[1] ?? ''];
+    }
+    return $out;
+}
+
+/**
+ * Texto simple a HTML seguro.
+ * Párrafos separados por línea en blanco, "## " títulos, "- " listas, **negrita**.
+ */
+function format_text(?string $text): string
+{
+    $blocks = preg_split('/\R{2,}/', trim((string)$text));
+    $html = '';
+    foreach ($blocks as $b) {
+        $b = trim($b);
+        if ($b === '') {
+            continue;
+        }
+        $inline = fn(string $s) => preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', e($s));
+        if (str_starts_with($b, '## ')) {
+            $html .= '<h2>' . $inline(substr($b, 3)) . '</h2>';
+        } elseif (str_starts_with($b, '### ')) {
+            $html .= '<h3>' . $inline(substr($b, 4)) . '</h3>';
+        } elseif (preg_match('/^- /', $b)) {
+            $items = array_map(fn($l) => '<li>' . $inline(ltrim(substr(trim($l), 1))) . '</li>', lines($b));
+            $html .= '<ul>' . implode('', $items) . '</ul>';
+        } else {
+            $html .= '<p>' . nl2br($inline($b), false) . '</p>';
+        }
+    }
+    return $html;
+}
+
+function excerpt(?string $text, int $len = 150): string
+{
+    $t = trim(preg_replace('/\s+/', ' ', str_replace(['##', '**', '- '], '', (string)$text)));
+    return mb_strlen($t) > $len ? mb_substr($t, 0, $len) . '…' : $t;
+}
+
+function date_es(?string $date): string
+{
+    if (!$date) {
+        return '';
+    }
+    $m = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    $t = strtotime($date);
+    return date('j', $t) . ' de ' . $m[(int)date('n', $t) - 1] . ' de ' . date('Y', $t);
+}
+
+/** Título con las últimas palabras resaltadas en degradado (HTML seguro). */
+function hl(string $title, int $words = 2): string
+{
+    $w = preg_split('/\s+/', trim($title));
+    if (count($w) <= $words) {
+        return '<span class="g">' . e($title) . '</span>';
+    }
+    $tail = array_splice($w, -$words);
+    return e(implode(' ', $w)) . ' <span class="g">' . e(implode(' ', $tail)) . '</span>';
+}
+
+/** Iconos de trazo (SVG en línea). */
+function icon(string $name, int $size = 24, string $extra = ''): string
+{
+    $p = [
+        'arrow-up-right' => '<path d="M7 17L17 7M8 7h9v9"/>',
+        'arrow-right'    => '<path d="M5 12h14M13 6l6 6-6 6"/>',
+        'arrow-left'     => '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+        'play'           => '<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>',
+        'mail'           => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+        'phone'          => '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/>',
+        'pin'            => '<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+        'check'          => '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+        'spark'          => '<path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z" fill="currentColor" stroke="none"/>',
+        'headset'        => '<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+        'menu'           => '<path d="M4 7h16M4 12h16M4 17h16"/>',
+        'close'          => '<path d="M6 6l12 12M18 6L6 18"/>',
+        'up'             => '<path d="M12 19V5M5 12l7-7 7 7"/>',
+        'school'         => '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>',
+        'briefcase'      => '<path d="M4 7h16v12H4zM9 7V5h6v2"/>',
+        'image'          => '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>',
+        'user'           => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+        'phone-app'      => '<path d="M8 2h8a2 2 0 012 2v16a2 2 0 01-2 2H8a2 2 0 01-2-2V4a2 2 0 012-2zM11 18h2"/>',
+        'grid'           => '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+        'diamond'        => '<path d="M6 3h12l4 6-10 12L2 9zM2 9h20M12 21L8 9l4-6 4 6z"/>',
+        'pulse'          => '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+        'code'           => '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>',
+        'video'          => '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/>',
+        'cart'           => '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11L21 8H7"/>',
+        'layers'         => '<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',
+        'users'          => '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 010 7M18 14c2.5.6 4 2.7 4 6"/>',
+        'logo'           => '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><path d="M16 5v6M13 8h6M8 13v6M5 16h6"/>',
+        'instagram'      => '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>',
+        'facebook'       => '<path d="M15 3h-3a4 4 0 00-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 011-1h3z"/>',
+        'linkedin'       => '<path d="M4 9h4v11H4zM6 4a2 2 0 110 4 2 2 0 010-4zM10 9h4v2c.6-1.2 2-2 3.5-2 2.5 0 3.5 1.6 3.5 4.5V20h-4v-6c0-1.4-.5-2-1.6-2-1.2 0-1.4 1-1.4 2v6h-4z"/>',
+        'github'         => '<path d="M9 19c-4 1.3-4-2-6-2.5M15 22v-3.5a3 3 0 00-.9-2.4c3-.3 6-1.5 6-6.6a5 5 0 00-1.4-3.6 4.7 4.7 0 00-.1-3.5s-1.1-.3-3.6 1.4a12.4 12.4 0 00-6.5 0C6 2.1 4.9 2.4 4.9 2.4a4.7 4.7 0 00-.1 3.5A5 5 0 003.4 9.5c0 5.1 3 6.3 6 6.6a3 3 0 00-.9 2.4V22"/>',
+    ];
+    $path = $p[$name] ?? $p['spark'];
+    return '<svg class="ic ' . e($extra) . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path . '</svg>';
+}
+
+/** Iconos disponibles para servicios (para el selector del panel). */
+function service_icons(): array
+{
+    return ['phone-app' => 'App móvil', 'grid' => 'Sistema de diseño', 'diamond' => 'Marca', 'pulse' => 'Estrategia', 'code' => 'Código', 'video' => 'Video', 'cart' => 'Tienda', 'layers' => 'Capas', 'users' => 'Personas'];
+}
+
+/** Imagen subida o recuadro de relleno. */
+function picture(?string $file, string $alt, string $class = '', string $placeholder = 'Imagen'): string
+{
+    if ($file) {
+        return '<img class="' . e($class) . '" src="' . e(upload_url($file)) . '" alt="' . e($alt) . '" loading="lazy">';
+    }
+    return '<div class="ph ' . e($class) . '" role="img" aria-label="' . e($alt) . '">' . icon('image', 40) . '<span>' . e($placeholder) . '</span></div>';
+}
+
+function view(string $name, array $data = []): string
+{
+    extract($data, EXTR_SKIP);
+    ob_start();
+    require APP . '/views/' . $name . '.php';
+    return (string)ob_get_clean();
+}
+
+/** Renderiza una página pública dentro del layout. */
+function page(string $name, array $data = [], int $status = 200): never
+{
+    http_response_code($status);
+    $data['content'] = view($name, $data);
+    echo view('layout/site', $data);
+    exit;
+}
+
+function not_found(): never
+{
+    page('404', ['title' => 'Página no encontrada'], 404);
+}
+
+function client_ip(): string
+{
+    return substr((string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'), 0, 45);
+}
+
+/** Servicios activos (menú y pie). */
+function all_services(): array
+{
+    static $s = null;
+    if ($s === null) {
+        try {
+            $s = rows('SELECT id, title, slug, icon, short FROM services WHERE active = 1 ORDER BY sort, id');
+        } catch (Throwable $e) {
+            $s = [];
+        }
+    }
+    return $s;
+}
