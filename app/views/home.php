@@ -6,7 +6,7 @@ $tools = [
     ['PHP', 'Backend y aplicaciones web', 'Backend', 'PHP', '#4F5B93'],
     ['JavaScript', 'Interacción y frontend', 'Frontend', 'JS', '#8A7A00'],
     ['React', 'Interfaces web modernas', 'Frontend', 'Re', '#087EA4'],
-    ['Ionic', 'Apps híbridas Android e iOS', 'Móvil', 'Io', '#3171E0'],
+    ['Flutter', 'Apps para Android e iOS', 'Móvil', 'Fl', '#0468D7'],
     ['MariaDB / MySQL', 'Diseño y administración de bases de datos', 'Datos', 'DB', '#00618A'],
     ['APIs REST', 'Integraciones seguras entre sistemas', 'Integración', 'API', '#5A3E99'],
     ['WordPress', 'Sitios administrables y e-commerce', 'CMS', 'WP', '#21759B'],
@@ -50,9 +50,9 @@ $faqs = [
   <div class="hero-visual">
     <div class="hero-blob" aria-hidden="true"></div>
     <?php if ($heroCustom && $photo): ?>
-      <img class="hero-photo" src="<?= e($photo) ?>" alt="<?= e(setting('full_name')) ?>, <?= e(mb_strtolower(setting('role'))) ?>" width="380" height="560" fetchpriority="high">
+      <img class="hero-cutout" src="<?= e($photo) ?>" alt="<?= e(setting('full_name')) ?>, <?= e(mb_strtolower(setting('role'))) ?>" width="420" height="560" fetchpriority="high">
     <?php else: ?>
-      <?= picture('stock:1498050108023-c5249f4df085', 'Portátil con código en pantalla sobre un escritorio de desarrollo', 'hero-photo', '', 760, 1120, false) ?>
+      <img class="hero-mark" src="<?= asset('img/logo/logo-jj-dark.svg') ?>" alt="" width="260" height="260" aria-hidden="true">
     <?php endif; ?>
     <div class="badge-years"><strong><?= e(setting('years')) ?></strong><span>Años de<br>experiencia</span></div>
     <div class="badge-clients">
@@ -65,7 +65,7 @@ $faqs = [
 <div class="marquee" aria-hidden="true">
   <div class="marquee-track">
     <?php for ($i = 0; $i < 2; $i++): ?>
-      <span>✦ DESARROLLO WEB</span><span>✦ APPS MÓVILES</span><span>✦ SISTEMAS CRM</span><span>✦ SISTEMAS ERP</span><span>✦ E-COMMERCE</span><span>✦ SERVIDORES Y DNS</span>
+      <span>✦ DESARROLLO WEB</span><span>✦ APPS MÓVILES</span><span>✦ SISTEMAS CRM Y ERP</span><span>✦ E-COMMERCE</span><span>✦ SERVIDORES Y DNS</span><span>✦ CONSULTORÍA</span>
     <?php endfor; ?>
   </div>
 </div>
@@ -108,16 +108,16 @@ $faqs = [
 <section class="section wrap two-col" aria-labelledby="t-cifras">
   <div class="stack">
     <p class="eyebrow">En números</p>
-    <h2 id="t-cifras">Experiencia en <span class="g">sectores exigentes</span></h2>
+    <h2 id="t-cifras">Experiencia que <span class="g">suma a tu proyecto</span></h2>
     <div class="stats">
       <div><p class="g big">+10</p><p class="muted">Años desarrollando web, apps y administrando infraestructura.</p></div>
-      <div><p class="g big">6</p><p class="muted">Empresas en mi trayectoria, del sector hospitalario al comercial.</p></div>
+      <div><p class="g big">6</p><p class="muted">Empresas en mi trayectoria, en los sectores corporativo y comercial.</p></div>
     </div>
   </div>
   <div class="stack facts">
-    <p><?= icon('spark', 22, 'accent') ?><span><strong>Sector hospitalario:</strong> app en tiempo real para la comunicación entre pacientes ingresados y médicos, con APIs REST seguras para proteger los datos.</span></p>
-    <p><?= icon('spark', 22, 'accent') ?><span><strong>Sector corporativo:</strong> apps móviles con Ionic y plataformas web para optimizar procesos internos, comerciales y operativos.</span></p>
-    <p><?= icon('spark', 22, 'accent') ?><span><strong>Sector comercial:</strong> e-commerce y landing pages de alto rendimiento integradas con campañas SEO/SEM.</span></p>
+    <p><?= icon('spark', 22, 'accent') ?><span><strong>Corporativo:</strong> apps móviles, portales web y sistemas internos para optimizar procesos comerciales y operativos.</span></p>
+    <p><?= icon('spark', 22, 'accent') ?><span><strong>Comercial:</strong> e-commerce y landing pages de alto rendimiento integradas con campañas SEO/SEM.</span></p>
+    <p><?= icon('spark', 22, 'accent') ?><span><strong>Pymes y emprendedores:</strong> soluciones a la medida de cada etapa, desde el primer sitio web hasta sistemas de gestión completos.</span></p>
   </div>
 </section>
 

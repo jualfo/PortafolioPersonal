@@ -50,7 +50,7 @@ function table_exists(string $table): bool
     }
 }
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 /**
  * Instala o actualiza la base de datos automáticamente.
@@ -62,6 +62,7 @@ function ensure_schema(): void
     if (!table_exists('users')) {
         run_sql_file('schema.sql');
         run_sql_file('seed.sql');
+        run_sql_file('seed_content.sql');
         q('INSERT INTO settings (name, value) VALUES (?, ?)', ['schema_version', (string)SCHEMA_VERSION]);
         return;
     }
@@ -74,9 +75,25 @@ function ensure_schema(): void
     if ($v < 2) {
         run_sql_file('migrate_v2.sql');
         run_sql_file('seed.sql');
-        q("DELETE FROM settings WHERE name = 'schema_version'");
-        q('INSERT INTO settings (name, value) VALUES (?, ?)', ['schema_version', '2']);
+        set_schema_version(2);
     }
+    if ($v < 3) {
+        // CRM y ERP unificados, nueva consultoría, textos más generales y nuevo correo
+        q("DELETE FROM services WHERE created_at = '2026-12-05 15:00:00'");
+        q("DELETE FROM posts WHERE created_at = '2026-12-05 15:00:00'");
+        $existing = array_column(rows('SELECT slug FROM services'), 'slug');
+        if (!array_intersect($existing, ['desarrollo-web-a-medida', 'sistemas-crm-erp', 'consultoria-tecnologica'])) {
+            run_sql_file('seed_content.sql');
+        }
+        q("UPDATE settings SET value = 'jjimenezsalazar27@gmail.com' WHERE name = 'email' AND value = 'j.jualfo@gmail.com'");
+        set_schema_version(3);
+    }
+}
+
+function set_schema_version(int $v): void
+{
+    q("DELETE FROM settings WHERE name = 'schema_version'");
+    q('INSERT INTO settings (name, value) VALUES (?, ?)', ['schema_version', (string)$v]);
 }
 
 function q(string $sql, array $params = []): PDOStatement

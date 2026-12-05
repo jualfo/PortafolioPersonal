@@ -1,4 +1,4 @@
-<?php $statsImg = ['desarrollo-web-a-medida' => 'stock:1587620962725-abab7fe55159', 'aplicaciones-moviles' => 'stock:1512941937669-90a1b58e7e9c', 'sistemas-crm' => 'stock:1517245386807-bb43f82c33c4', 'sistemas-erp' => 'stock:1454165804606-c3d57bc86b40', 'tiendas-en-linea' => 'stock:1556742049-0cfed4f6a45d', 'servidores-y-soporte-it' => 'stock:1580106815433-a5b1d1d53d85']; ?>
+<?php $statsImg = ['desarrollo-web-a-medida' => 'stock:1587620962725-abab7fe55159', 'aplicaciones-moviles' => 'stock:1512941937669-90a1b58e7e9c', 'sistemas-crm-erp' => 'stock:1460925895917-afdab827c52f', 'consultoria-tecnologica' => 'stock:1454165804606-c3d57bc86b40', 'tiendas-en-linea' => 'stock:1556742049-0cfed4f6a45d', 'servidores-y-soporte-it' => 'stock:1580106815433-a5b1d1d53d85']; ?>
 <?= view('partials/page-hero', ['heading' => hl($s['title']), 'crumbs' => [['Servicios', url('servicios')], [$s['title'], null]]]) ?>
 
 <section class="section wrap detail-layout">

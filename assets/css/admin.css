@@ -113,3 +113,5 @@ input[type=date] { max-width: 220px; color-scheme: dark; }
   td { border: 0; padding: 6px 16px; display: flex; gap: 12px; align-items: center; }
   td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 12px; min-width: 90px; }
 }
+
+.mark-img { border-radius: 10px; }

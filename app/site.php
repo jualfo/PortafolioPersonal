@@ -29,7 +29,7 @@ function person_ld(): array
         'email'       => 'mailto:' . setting('email'),
         'telephone'   => '+' . preg_replace('/\D/', '', phone_href(setting('phone'))),
         'address'     => ['@type' => 'PostalAddress', 'addressLocality' => 'Santo Domingo', 'addressCountry' => 'DO'],
-        'knowsAbout'  => ['Desarrollo web', 'PHP', 'JavaScript', 'React', 'Ionic', 'WordPress', 'MySQL', 'MariaDB', 'APIs REST', 'cPanel/WHM', 'DNS', 'SSL', 'CRM', 'ERP', 'E-commerce', 'SEO'],
+        'knowsAbout'  => ['Desarrollo web', 'PHP', 'JavaScript', 'React', 'Flutter', 'WordPress', 'MySQL', 'MariaDB', 'APIs REST', 'cPanel/WHM', 'DNS', 'SSL', 'CRM', 'ERP', 'E-commerce', 'SEO'],
         'alumniOf'    => [['@type' => 'CollegeOrUniversity', 'name' => 'INTEC'], ['@type' => 'CollegeOrUniversity', 'name' => 'Universidad O&M']],
     ];
     if ($same) {
