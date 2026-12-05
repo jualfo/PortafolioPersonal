@@ -6,6 +6,43 @@ function e($v): string
     return htmlspecialchars((string)($v ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/**
+ * Logotipo completo (monograma + nombre + línea profesional) como un solo SVG.
+ * El nombre y cada línea del eslogan comparten exactamente el mismo ancho (textLength),
+ * y el monograma es un poco más alto que el bloque de texto y queda centrado verticalmente.
+ * $theme: 'light' (sobre fondo oscuro) o 'dark' (sobre fondo claro/degradado).
+ */
+function brand_lockup(string $theme = 'light', string $uid = 'h'): string
+{
+    $name = setting('logo_text');
+    $lines = array_values(array_filter(array_map('trim', explode('|', setting('tagline'))), 'strlen'));
+    $lines = array_slice($lines, 0, 2);
+    $W = 250;                       // ancho común del nombre y del eslogan
+    $mark = 64;                     // alto del monograma
+    $gap = 12;
+    $tx = $mark + $gap;
+    $nameColor = $theme === 'dark' ? '#163031' : '#f8f8f8';
+    $tagColor = $theme === 'dark' ? 'rgba(22,48,49,.85)' : 'rgba(248,248,248,.72)';
+    $sq = $theme === 'dark' ? '#163031' : 'url(#jjg-' . $uid . ')';
+    $front = $theme === 'dark' ? '#ffffff' : '#163031';
+    $back = $theme === 'dark' ? '#6bfdd9' : '#163031';
+    // Bloque de texto: nombre (30) + 2 líneas (8.6) ≈ 50 de alto, centrado en el alto del monograma
+    $nameY = $lines ? 29.5 : 41;
+    $svg = '<svg class="lockup lockup-' . $theme . '" viewBox="0 0 ' . ($tx + $W) . ' ' . $mark . '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' . e($name . ($lines ? ' — ' . implode(' | ', $lines) : '')) . '">'
+        . '<defs><linearGradient id="jjg-' . $uid . '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6bfdd9"/><stop offset="1" stop-color="#f0ff6c"/></linearGradient>'
+        . '<mask id="jjm-' . $uid . '" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/>'
+        . '<path d="M44 16H74M69 16V52C69 66 60 74 48 74C40 74 34 70 31 64" fill="none" stroke="#000" stroke-width="21" transform="translate(50 50) skewX(-12) translate(-44 -48)"/></mask></defs>'
+        . '<g transform="scale(' . ($mark / 100) . ')"><rect width="100" height="100" rx="24" fill="' . $sq . '"/>'
+        . '<g fill="none" stroke-width="10">'
+        . '<path d="M22 28H49M44.5 28V60.4C44.5 73 36.4 80.2 25.6 80.2C18.4 80.2 13 76.6 10.3 71.2" stroke="' . $back . '" mask="url(#jjm-' . $uid . ')" transform="translate(50 50) skewX(-12) translate(-44 -48)"/>'
+        . '<path d="M44 16H74M69 16V52C69 66 60 74 48 74C40 74 34 70 31 64" stroke="' . $front . '" transform="translate(50 50) skewX(-12) translate(-44 -48)"/></g></g>'
+        . '<text x="' . $tx . '" y="' . $nameY . '" textLength="' . $W . '" lengthAdjust="spacingAndGlyphs" font-family="Montserrat, Arial, sans-serif" font-size="30" font-weight="800" fill="' . $nameColor . '">' . e($name) . '</text>';
+    foreach ($lines as $i => $l) {
+        $svg .= '<text x="' . $tx . '" y="' . (42.5 + $i * 11) . '" textLength="' . $W . '" lengthAdjust="spacingAndGlyphs" font-family="Montserrat, Arial, sans-serif" font-size="8.6" font-weight="600" fill="' . $tagColor . '">' . e($l) . '</text>';
+    }
+    return $svg . '</svg>';
+}
+
 /** Valores por defecto de los ajustes del sitio (se editan en el panel › Ajustes). */
 function settings_defaults(): array
 {

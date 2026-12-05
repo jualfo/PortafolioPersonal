@@ -403,23 +403,11 @@ p { margin: 0; }
 .post-cta-title { font-size: 20px; font-weight: 700; }
 #t-mas { margin-bottom: 32px; }
 
-/* Logo: nombre protagonista y línea descriptiva (cada parte separada por "|" va en su propia línea) */
-.logo { gap: 12px; align-items: center; }
-.brand-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.logo-name { font-size: 22px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; white-space: nowrap; }
-.logo-tagline { display: flex; flex-direction: column; font-size: 11.5px; font-weight: 500; line-height: 1.4; color: var(--muted); letter-spacing: .01em; }
-.logo-tagline span { white-space: nowrap; }
-.logo-dark .logo-tagline { color: rgba(22,48,49,.82); font-size: 12px; }
-.footer-about { max-width: 460px !important; }
-@media (max-width: 640px) { .logo-dark .logo-tagline span { white-space: normal; } }
-.logo-dark .logo-name { font-size: 24px; }
+/* Logotipo: un solo bloque SVG (monograma + nombre + eslogan del mismo ancho) */
+.logo { display: block; line-height: 0; flex: none; }
+.lockup { display: block; height: 54px; width: auto; }
+.logo-dark .lockup { height: 64px; }
 .header-row { gap: 20px; }
 .main-nav a { padding: 10px 12px; }
-@media (max-width: 1300px) { .site-header .logo-tagline { font-size: 10.5px; } }
-@media (max-width: 640px) {
-  .logo-name { font-size: 18px; }
-  .site-header .logo-tagline { font-size: 10.5px; }
-  .site-header .logo-tagline span { white-space: normal; }
-  .site-header .logo-tagline span + span { display: none; }
-  .site-header .logo-mark { width: 38px; height: 38px; }
-}
+@media (max-width: 1100px) { .lockup { height: 50px; } }
+@media (max-width: 640px) { .lockup { height: 44px; } .logo-dark .lockup { height: 56px; } }
