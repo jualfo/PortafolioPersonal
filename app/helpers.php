@@ -111,6 +111,10 @@ function phone_href(string $phone): string
 /** Foto de perfil: la subida en Ajustes o la incluida en assets/img. */
 function profile_photo(): ?string
 {
+    // Versión optimizada (recortada y redimensionada) cuando está disponible
+    if (function_exists('profile_picture') && ($p = profile_picture())) {
+        return $p['src'];
+    }
     if (setting('photo') !== '') {
         return upload_url(setting('photo'));
     }

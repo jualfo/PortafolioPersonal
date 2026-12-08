@@ -14,6 +14,8 @@ try {
     exit;
 }
 require APP . '/logos.php';
+require APP . '/photo.php';
+require APP . '/mailer.php';
 try {
     ensure_client_logos();
 } catch (Throwable $e) {

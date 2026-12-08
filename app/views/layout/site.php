@@ -54,6 +54,9 @@ $wa = preg_replace('/\D/', '', setting('whatsapp'));
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<?php if (!empty($GLOBALS['preload_image'])): ?>
+<link rel="preload" as="image" type="image/webp" imagesrcset="<?= e($GLOBALS['preload_image']['srcset']) ?>" imagesizes="<?= e($GLOBALS['preload_image']['sizes']) ?>" fetchpriority="high">
+<?php endif; ?>
 <link rel="stylesheet" href="<?= asset('css/site.css') ?>">
 <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
 <link rel="apple-touch-icon" href="<?= asset('img/favicon.svg') ?>">

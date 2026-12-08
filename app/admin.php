@@ -470,6 +470,13 @@ function settings_fields(): array
             ['instagram', 'Instagram', 'text', ''],
             ['facebook', 'Facebook', 'text', ''],
         ]],
+        ['Avisos por correo', [
+            ['notify_email', 'Correo que recibe los mensajes del formulario', 'text', 'Vacío usa el correo de contacto de arriba.'],
+            ['smtp_host', 'Servidor SMTP', 'text', 'Recomendado para que los avisos no caigan en spam. Gmail: smtp.gmail.com. Vacío usa el correo del propio servidor.'],
+            ['smtp_port', 'Puerto SMTP', 'text', 'Gmail: 465 (o 587).'],
+            ['smtp_user', 'Usuario SMTP (tu correo)', 'text', 'Gmail: tu dirección completa. Los avisos salen desde esta cuenta.'],
+            ['smtp_pass', 'Contraseña SMTP', 'password', 'Gmail: una "contraseña de aplicación" de 16 letras (Cuenta de Google › Seguridad › Contraseñas de aplicaciones), no tu contraseña normal. Déjalo vacío para conservar la guardada.'],
+        ]],
         ['Google (SEO)', [
             ['meta_description', 'Descripción de la portada', 'textarea', 'Lo que aparece bajo tu nombre en Google. Ideal: 140 a 160 caracteres.'],
         ]],
@@ -485,6 +492,14 @@ function save_setting(string $name, string $value): void
 function admin_settings(string $method): void
 {
     $errors = [];
+    if ($method === 'POST' && !empty($_POST['test_mail'])) {
+        csrf_check();
+        $to = notify_address();
+        $err = $to === '' ? 'Primero guarda un correo para recibir los avisos.'
+            : send_mail($to, 'Prueba de avisos de tu web', "Si lees esto, los mensajes del formulario de contacto te llegarán a $to.\n");
+        flash($err === '' ? 'ok' : 'error', $err === '' ? "Correo de prueba enviado a $to. Revisa tu bandeja (y la carpeta de spam)." : $err);
+        redirect(admin_url('ajustes'));
+    }
     if ($method === 'POST') {
         csrf_check();
         try {
@@ -503,6 +518,18 @@ function admin_settings(string $method): void
                         continue;
                     }
                     $v = trim((string)($_POST[$name] ?? ''));
+                    if ($type === 'password') {
+                        if (!empty($_POST[$name . '_clear'])) {
+                            save_setting($name, '');
+                        } elseif ($v !== '') {
+                            save_setting($name, $v);
+                        }
+                        continue;
+                    }
+                    if ($name === 'notify_email' && $v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) {
+                        $errors[] = 'El correo para los avisos no es válido.';
+                        continue;
+                    }
                     if (in_array($name, ['linkedin', 'github', 'instagram', 'facebook', 'cv_url'], true) && $v !== '' && !preg_match('#^(https?://|/)#i', $v)) {
                         $v = 'https://' . $v;
                     }

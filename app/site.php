@@ -97,12 +97,10 @@ function site_contact(): never
     q('INSERT INTO messages (first_name, last_name, email, phone, message, ip, is_read, created_at) VALUES (?,?,?,?,?,?,0,?)',
         [$d['first_name'], $d['last_name'], $d['email'], $d['phone'], $d['message'], client_ip(), date('Y-m-d H:i:s')]);
 
-    $to = (string)cfg('notify_email', '');
-    if ($to !== '') {
-        $body = "Nuevo mensaje desde la web\n\nNombre: {$d['first_name']} {$d['last_name']}\nCorreo: {$d['email']}\nTeléfono: {$d['phone']}\n\n{$d['message']}\n";
-        $host = preg_replace('/[^a-z0-9.-]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
-        $headers = "From: web@{$host}\r\nReply-To: " . str_replace(["\r", "\n"], '', $d['email']) . "\r\nContent-Type: text/plain; charset=UTF-8";
-        @mail($to, '=?UTF-8?B?' . base64_encode('Nuevo mensaje de ' . $d['first_name']) . '?=', $body, $headers);
+    // Aviso por correo (el mensaje ya quedó guardado en el panel aunque el correo falle)
+    $mailError = notify_new_message($d);
+    if ($mailError !== '') {
+        error_log('Formulario de contacto: ' . $mailError);
     }
     unset($_SESSION['old_contact']);
     flash('ok', '¡Gracias, ' . $d['first_name'] . '! Recibí tu mensaje y te responderé pronto.');

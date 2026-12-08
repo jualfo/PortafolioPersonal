@@ -1,7 +1,11 @@
 <?php
 $first = explode(' ', setting('name'))[0];
 $photo = profile_photo();
-$heroCustom = setting('photo') !== '';
+$pic = profile_picture();
+if ($pic && $pic['webp']) {
+    // Se precarga la foto de portada: es lo primero que se ve (mejora el LCP)
+    $GLOBALS['preload_image'] = ['srcset' => photo_srcset($pic), 'sizes' => '(max-width: 640px) 300px, (max-width: 1024px) 400px, 440px'];
+}
 $tools = [
     ['PHP', 'Backend y aplicaciones web', 'Backend', 'PHP', '#4F5B93'],
     ['JavaScript', 'Interacción y frontend', 'Frontend', 'JS', '#8A7A00'],
@@ -49,8 +53,11 @@ $faqs = [
   </div>
   <div class="hero-visual" data-reveal="rise-zoom" style="--d:250ms">
     <div class="hero-blob" aria-hidden="true"></div>
-    <?php if ($heroCustom && $photo): ?>
-      <img class="hero-cutout" src="<?= e($photo) ?>" alt="<?= e(setting('full_name')) ?>, <?= e(mb_strtolower(setting('role'))) ?>" width="420" height="560" fetchpriority="high">
+    <?php if ($pic): ?>
+      <picture>
+        <?php if ($pic['webp']): ?><source type="image/webp" srcset="<?= e(photo_srcset($pic)) ?>" sizes="(max-width: 640px) 300px, (max-width: 1024px) 400px, 440px"><?php endif; ?>
+        <img class="<?= $pic['cutout'] ? 'hero-cutout' : 'hero-photo' ?>" src="<?= e($pic['src']) ?>" alt="<?= e(setting('full_name')) ?>, <?= e(mb_strtolower(setting('role'))) ?> en Santo Domingo" width="<?= (int)$pic['w'] ?>" height="<?= (int)$pic['h'] ?>" fetchpriority="high" decoding="async">
+      </picture>
     <?php else: ?>
       <img class="hero-mark" src="<?= asset('img/logo/logo-jj-dark.svg') ?>" alt="Monograma JJ de <?= e(setting('name')) ?>" width="260" height="260">
     <?php endif; ?>
@@ -94,7 +101,7 @@ $faqs = [
 
 <section class="section wrap about" id="sobre" aria-labelledby="t-sobre">
   <div class="about-photo" data-reveal="spin-in"><div class="ring">
-    <?php if ($photo): ?><img class="about-img" src="<?= e($photo) ?>" alt="Foto de <?= e(setting('full_name')) ?>" width="480" height="480" loading="lazy" decoding="async"><?php else: ?><div class="ph about-img"><?= icon('user', 64) ?></div><?php endif; ?>
+    <?php if ($pic): ?><picture><?php if ($pic['webp']): ?><source type="image/webp" srcset="<?= e(photo_srcset($pic)) ?>" sizes="(max-width: 640px) 280px, 480px"><?php endif; ?><img class="about-img<?= $pic['cutout'] ? ' is-cutout' : '' ?>" src="<?= e($pic['src']) ?>" alt="Foto de <?= e(setting('full_name')) ?>" width="<?= (int)$pic['w'] ?>" height="<?= (int)$pic['h'] ?>" loading="lazy" decoding="async"></picture><?php else: ?><div class="ph about-img"><?= icon('user', 64) ?></div><?php endif; ?>
   </div></div>
   <div class="stack" data-stagger="fade-left" data-step="110">
     <p class="eyebrow">Sobre mí</p>

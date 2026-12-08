@@ -17,6 +17,9 @@
                 <?php if (setting('photo') !== ''): ?><label class="check small"><input type="checkbox" name="<?= e($name) ?>_remove" value="1"> Quitar la foto subida</label><?php endif; ?>
               </div>
             </div>
+          <?php elseif ($type === 'password'): ?>
+            <input id="<?= $fid ?>" name="<?= e($name) ?>" type="password" autocomplete="new-password" placeholder="<?= $v !== '' ? '•••••••• (guardada)' : '' ?>">
+            <?php if ($v !== ''): ?><label class="check small"><input type="checkbox" name="<?= e($name) ?>_clear" value="1"> Borrar la contraseña guardada</label><?php endif; ?>
           <?php else: ?>
             <input id="<?= $fid ?>" name="<?= e($name) ?>" value="<?= e($v) ?>">
           <?php endif; ?>
@@ -26,4 +29,12 @@
     </section>
   <?php endforeach; ?>
   <div class="form-actions"><button class="btn" type="submit">Guardar ajustes</button></div>
+</form>
+<form class="form" method="post">
+  <?= csrf_field() ?>
+  <section class="panel form">
+    <h2>Probar los avisos por correo</h2>
+    <p class="help">Envía un correo de prueba a <strong><?= e(notify_address() ?: 'tu correo') ?></strong> con la configuración guardada.</p>
+    <div class="form-actions"><button class="btn" type="submit" name="test_mail" value="1">Enviar correo de prueba</button></div>
+  </section>
 </form>
