@@ -13,6 +13,11 @@ DirectoryIndex index.php
     RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
     RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 
+    # Dominio anterior -> dominio principal
+    RewriteCond %{HTTP_HOST} ^julio\.famjimenez\.tech$ [NC]
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteRule ^ https://juliojimenezdev.com%{REQUEST_URI} [R=301,L]
+
     # Bloquear acceso directo a código, base de datos y archivos ocultos
     RewriteRule ^(app|database)(/|$) - [F,L]
     RewriteCond %{REQUEST_URI} !^/\.well-known/

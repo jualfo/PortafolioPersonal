@@ -1,6 +1,14 @@
 <?php
 declare(strict_types=1);
 
+// Dominio principal: los dominios anteriores redirigen (301) a juliojimenezdev.com conservando la ruta
+const PRIMARY_HOST = 'juliojimenezdev.com';
+$reqHost = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
+if (in_array($reqHost, ['julio.famjimenez.tech', 'www.' . PRIMARY_HOST], true)) {
+    header('Location: https://' . PRIMARY_HOST . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
+    exit;
+}
+
 require __DIR__ . '/app/bootstrap.php';
 try {
     ensure_schema();
