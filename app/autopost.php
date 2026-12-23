@@ -3,7 +3,8 @@
  * Artículos programados del blog.
  *
  * Los artículos nuevos se escriben como archivos Markdown en content/posts/ del repositorio
- * de GitHub (jualfo/PortafolioPersonal). La web los busca cada 10 minutos en GitHub y en la
+ * de GitHub (jualfo/PortafolioPersonal). La web los busca cada 10 minutos en GitHub (en el último
+ * commit de main) y en la
  * carpeta local content/posts/, y crea en la base de datos los que aún no existen (por slug)
  * cuya fecha de publicación ya llegó. Un artículo que borres o edites en el panel no se vuelve
  * a importar: solo se crean los slugs que nunca se han importado.
@@ -19,7 +20,15 @@
  *   Cuerpo…
  */
 
-const POSTS_REPO_RAW = 'https://raw.githubusercontent.com/jualfo/PortafolioPersonal/main/content/posts/';
+const POSTS_REPO = 'jualfo/PortafolioPersonal';
+
+/** Base de los archivos en GitHub, fijada al último commit de main (evita la caché de 5 min de raw). */
+function posts_raw_base(): string
+{
+    $sha = trim((string)posts_http('https://api.github.com/repos/' . POSTS_REPO . '/commits/main', ['Accept: application/vnd.github.sha']));
+    $ref = preg_match('/^[0-9a-f]{40}$/', $sha) ? $sha : 'main';
+    return 'https://raw.githubusercontent.com/' . POSTS_REPO . '/' . $ref . '/content/posts/';
+}
 
 function ensure_scheduled_posts(): void
 {
@@ -37,10 +46,11 @@ function ensure_scheduled_posts(): void
         $files[basename($f)] = fn() => (string)file_get_contents($f);
     }
     // 2) GitHub (llega sin desplegar): índice de archivos
-    $index = posts_http(POSTS_REPO_RAW . 'index.json');
+    $base = posts_raw_base();
+    $index = posts_http($base . 'index.json');
     foreach ((json_decode((string)$index, true) ?: []) as $name) {
         if (is_string($name) && preg_match('/^[a-z0-9-]+\.md$/', $name) && !isset($files[$name])) {
-            $files[$name] = fn() => (string)posts_http(POSTS_REPO_RAW . $name);
+            $files[$name] = fn() => (string)posts_http($base . $name);
         }
     }
     ksort($files);
@@ -102,13 +112,13 @@ function parse_post_file(string $raw): ?array
     ];
 }
 
-function posts_http(string $url): ?string
+function posts_http(string $url, array $headers = []): ?string
 {
     if (!function_exists('curl_init')) {
         return null;
     }
-    $ch = curl_init($url . '?t=' . floor(time() / 300));
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 8, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_USERAGENT => 'juliojimenezdev.com']);
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 8, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_USERAGENT => 'juliojimenezdev.com', CURLOPT_HTTPHEADER => $headers]);
     $data = curl_exec($ch);
     $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200;
     curl_close($ch);
