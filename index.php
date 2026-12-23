@@ -74,6 +74,12 @@ switch (true) {
         site_llms();
     case $seg === ['contacto'] && $method === 'POST':
         site_contact();
+    case $seg === ['cita', 'horarios']:
+        require APP . '/booking.php';
+        site_booking_slots();
+    case $seg === ['cita'] && $method === 'POST':
+        require APP . '/booking.php';
+        site_booking_create();
     case $seg === ['servicios']:
         site_services();
     case count($seg) === 2 && $seg[0] === 'servicios':

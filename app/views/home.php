@@ -242,7 +242,7 @@ $faqs = [
   <div class="stack" data-stagger="fade-right" data-step="110">
     <p class="eyebrow">Contacto</p>
     <h2 id="t-contacto">Hablemos de tu <span class="g">próximo proyecto</span></h2>
-    <p class="muted">¿Necesitas un sitio web, una app, un sistema a medida o soporte para tu servidor? Escríbeme y te respondo pronto.</p>
+    <p class="muted">¿Necesitas un sitio web, una app, un sistema a medida o soporte para tu servidor? Escríbeme y te respondo pronto, o <a class="link-g" href="#agendar">agenda una reunión</a> directamente en mi calendario.</p>
     <div class="about-row">
       <div class="stack">
         <div class="contact-line"><span class="grad-ic"><?= icon('pin', 22) ?></span><div><p class="cl-title">Ubicación</p><p><?= e(setting('address')) ?></p></div></div>
@@ -268,4 +268,46 @@ $faqs = [
   </form>
 </section>
 
+<section class="section wrap booking" id="agendar" aria-labelledby="t-agendar">
+  <div class="split-head" data-stagger="clip" data-step="160">
+    <div><p class="eyebrow">Agenda una cita</p><h2 id="t-agendar">Reserva una <span class="g">reunión conmigo</span></h2></div>
+    <div><p class="muted">Elige el día y la hora que te queden mejor y conversamos sobre tu proyecto, en línea o por llamada. Recibirás la confirmación en tu correo.</p></div>
+  </div>
+  <div class="card booking-card" data-booking data-endpoint="<?= url('cita') ?>" data-reveal="fade-up">
+    <div class="bk-loading" data-bk-view="loading"><span class="bk-spinner" aria-hidden="true"></span> Cargando horarios disponibles…</div>
+    <p class="bk-error" data-bk-view="error" hidden></p>
+    <div class="bk-pick" data-bk-view="pick" hidden>
+      <div class="bk-cal">
+        <div class="bk-month"><button type="button" class="bk-nav" data-bk-prev aria-label="Mes anterior">‹</button><strong data-bk-month></strong><button type="button" class="bk-nav" data-bk-next aria-label="Mes siguiente">›</button></div>
+        <div class="bk-dow" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+        <div class="bk-days" data-bk-days role="grid" aria-label="Días disponibles"></div>
+        <p class="bk-tz">Hora de Santo Domingo (GMT−4) · <span data-bk-duration></span> min</p>
+      </div>
+      <div class="bk-times">
+        <p class="bk-day-title" data-bk-day-title>Elige un día</p>
+        <div class="bk-slots" data-bk-slots></div>
+      </div>
+    </div>
+    <form class="bk-form" data-bk-view="form" hidden novalidate>
+      <button type="button" class="bk-back" data-bk-back>‹ Cambiar horario</button>
+      <p class="bk-chosen" data-bk-chosen></p>
+      <div class="hp" aria-hidden="true"><label>No llenar<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="form-grid">
+        <label>Nombre completo<input type="text" name="name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Tu nombre"></label>
+        <label>Correo<input type="email" name="email" required maxlength="190" autocomplete="email" placeholder="tu@correo.com"></label>
+        <label>Teléfono / WhatsApp<input type="tel" name="phone" maxlength="40" autocomplete="tel" placeholder="809-000-0000"></label>
+      </div>
+      <label>¿De qué quieres hablar?<textarea name="notes" rows="3" maxlength="2000" placeholder="Cuéntame brevemente tu proyecto"></textarea></label>
+      <p class="bk-form-error" data-bk-form-error hidden></p>
+      <button class="btn" type="submit" data-bk-submit>Confirmar cita</button>
+    </form>
+    <div class="bk-done" data-bk-view="done" hidden>
+      <span class="grad-ic"><?= icon('check', 26) ?></span>
+      <h3>¡Cita confirmada!</h3>
+      <p class="muted" data-bk-done-text></p>
+    </div>
+  </div>
+</section>
+
+<script src="<?= asset('js/booking.js') ?>" defer></script>
 <script src="<?= asset('js/vendor/hairline.min.js') ?>" defer></script>

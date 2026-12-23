@@ -266,6 +266,6 @@ function site_llms(): never
 function site_robots(): never
 {
     header('Content-Type: text/plain; charset=UTF-8');
-    echo "User-agent: *\nAllow: /\nDisallow: /contacto\n\nSitemap: " . site_url('sitemap.xml') . "\n";
+    echo "User-agent: *\nAllow: /\nDisallow: /contacto\nDisallow: /cita\n\nSitemap: " . site_url('sitemap.xml') . "\n";
     exit;
 }

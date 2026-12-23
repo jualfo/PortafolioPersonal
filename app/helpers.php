@@ -282,15 +282,20 @@ function app_secret(): string
 }
 
 /** Token firmado para formularios públicos: no necesita sesión. Válido 2 s – 24 h. */
-function form_token_field(): string
+function form_token_value(): string
 {
     $ts = (string)time();
-    return '<input type="hidden" name="_ft" value="' . $ts . '.' . hash_hmac('sha256', 'contacto|' . $ts, app_secret()) . '">';
+    return $ts . '.' . hash_hmac('sha256', 'contacto|' . $ts, app_secret());
 }
 
-function form_token_valid(): bool
+function form_token_field(): string
 {
-    $t = $_POST['_ft'] ?? '';
+    return '<input type="hidden" name="_ft" value="' . form_token_value() . '">';
+}
+
+function form_token_valid(?string $t = null): bool
+{
+    $t ??= $_POST['_ft'] ?? '';
     if (!is_string($t) || !preg_match('/^(\d{9,11})\.([a-f0-9]{64})$/', $t, $m)) {
         return false;
     }

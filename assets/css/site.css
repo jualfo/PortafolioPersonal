@@ -226,10 +226,10 @@ p { margin: 0; }
 .round-outline { width: 130px; height: 130px; border-radius: 50%; border: 1px solid rgba(107,253,217,.6); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; letter-spacing: .15em; color: var(--mint); text-decoration: none; gap: 4px; }
 .contact-form { padding: 36px; display: flex; flex-direction: column; gap: 18px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.contact-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; }
-.contact-form input, .contact-form textarea { font: 14px Montserrat, sans-serif; color: var(--text); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 14px 16px; width: 100%; }
-.contact-form input::placeholder, .contact-form textarea::placeholder { color: rgba(248,248,248,.55); }
-.contact-form input:focus, .contact-form textarea:focus { outline: none; border-color: var(--mint); }
+.contact-form label, .bk-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; }
+.contact-form input, .contact-form textarea, .bk-form input, .bk-form textarea { font: 14px Montserrat, sans-serif; color: var(--text); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 14px 16px; width: 100%; }
+.contact-form input::placeholder, .contact-form textarea::placeholder, .bk-form input::placeholder, .bk-form textarea::placeholder { color: rgba(248,248,248,.55); }
+.contact-form input:focus, .contact-form textarea:focus, .bk-form input:focus, .bk-form textarea:focus { outline: none; border-color: var(--mint); }
 .contact-form .btn { align-self: flex-start; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .alert { padding: 14px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; }
@@ -558,3 +558,36 @@ html.js [data-reveal="spin-in"]:not(.is-visible) .ring { transform: rotate(-90de
 .author-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: top; background: linear-gradient(180deg, var(--mint), var(--lime)); flex: none; }
 .author-name { font-weight: 700; margin: 0 0 4px; }
 .author-box .muted { margin: 0; }
+
+/* Calendario de citas (Reservas de Matrix) */
+.booking-card { position: relative; padding: 28px; min-height: 260px; }
+.bk-loading, .bk-error { display: flex; align-items: center; gap: 12px; color: var(--muted); margin: 0; }
+.bk-error { color: #ffb4a8; }
+.bk-spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,.2); border-top-color: var(--mint); border-radius: 50%; animation: bkspin .8s linear infinite; }
+@keyframes bkspin { to { transform: rotate(360deg); } }
+.bk-pick { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; }
+.bk-month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; font-size: 1.05rem; }
+.bk-nav { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: transparent; color: var(--text); font-size: 20px; cursor: pointer; }
+.bk-nav:disabled { opacity: .3; cursor: default; }
+.bk-dow, .bk-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; }
+.bk-dow span { font-size: 12px; color: var(--muted); padding-bottom: 4px; }
+.booking-card [hidden] { display: none !important; }
+.bk-day { width: 100%; max-width: 46px; height: 42px; justify-self: center; border-radius: 12px; border: 0; background: transparent; color: rgba(248,248,248,.35); font: 600 14px/1 Montserrat, sans-serif; }
+.bk-day.is-free { background: rgba(107,253,217,.1); color: var(--text); cursor: pointer; transition: background .2s; }
+.bk-day.is-free:hover { background: rgba(107,253,217,.22); }
+.bk-day.is-active { background: var(--grad-btn); color: var(--bg); }
+.bk-day.is-today { box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.bk-tz { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.bk-day-title { font-weight: 700; margin: 4px 0 14px; }
+.bk-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; max-height: 330px; overflow: auto; padding-right: 4px; }
+.bk-slot { min-height: 44px; border-radius: 12px; border: 1px solid rgba(107,253,217,.45); background: transparent; color: var(--text); font: 600 14px/1 Montserrat, sans-serif; cursor: pointer; transition: background .2s, color .2s; }
+.bk-slot:hover, .bk-slot:focus-visible { background: var(--mint); color: var(--bg); }
+.bk-form { display: grid; gap: 14px; max-width: 720px; }
+.bk-back { justify-self: start; background: none; border: 0; color: var(--mint); font: 600 14px Montserrat, sans-serif; cursor: pointer; padding: 0; }
+.bk-chosen { font-weight: 700; font-size: 1.1rem; margin: 0; }
+.bk-form-error { color: #ffb4a8; margin: 0; }
+.bk-form .btn { justify-self: start; }
+.bk-done { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 30px 0; }
+.bk-done h3 { margin: 6px 0 0; }
+@media (max-width: 760px) { .bk-pick { grid-template-columns: 1fr; gap: 24px; } .booking-card { padding: 20px; } }
+.link-g { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
