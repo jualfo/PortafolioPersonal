@@ -211,7 +211,7 @@ $faqs = [
   <div class="logo-carousel" data-reveal="fade" data-logo-focus>
     <div class="logo-track">
       <?php for ($r = 0; $r < 2; $r++): foreach ($clients as $c): ?>
-        <?php $inner = $c['logo'] ? '<img src="' . e(upload_url($c['logo'], 340, 0)) . '" alt="Logo de ' . e($c['name']) . '" height="56" loading="lazy">' : '<span class="logo-text">' . icon('logo', 26) . e($c['name']) . '</span>'; ?>
+        <?php $inner = $c['logo'] ? '<img src="' . e(upload_url($c['logo'], 340, 0)) . '" alt="Logo de ' . e($c['name']) . '" ' . dims_attr($c['logo'], 56) . ' loading="lazy" decoding="async">' : '<span class="logo-text">' . icon('logo', 26) . e($c['name']) . '</span>'; ?>
         <?php $cls = 'logo-item' . ($c['logo'] ? ' has-img' : ''); ?>
         <?php if ($c['website']): ?><a class="<?= $cls ?>" href="<?= e($c['website']) ?>" target="_blank" rel="noopener"<?= $r ? ' tabindex="-1" aria-hidden="true"' : '' ?>><?= $inner ?></a><?php else: ?><div class="<?= $cls ?>"<?= $r ? ' aria-hidden="true"' : '' ?>><?= $inner ?></div><?php endif; ?>
       <?php endforeach; endfor; ?>
@@ -255,7 +255,7 @@ $faqs = [
   <form class="card contact-form" method="post" action="<?= url('contacto') ?>" data-reveal="slide-left">
     <?php foreach ($flash as $f): ?><p class="alert alert-<?= e($f['type']) ?>" role="status"><?= e($f['msg']) ?></p><?php endforeach; ?>
     <p class="muted">Completa el formulario y te responderé pronto para hablar de tu proyecto o resolver tus dudas.</p>
-    <?= csrf_field() ?>
+    <?= form_token_field() ?>
     <div class="hp" aria-hidden="true"><label>No llenar<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
     <div class="form-grid">
       <label>Nombre<input type="text" name="first_name" required maxlength="120" autocomplete="given-name" value="<?= e($old['first_name'] ?? '') ?>" placeholder="Tu nombre"></label>

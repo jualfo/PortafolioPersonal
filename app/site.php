@@ -3,7 +3,23 @@ declare(strict_types=1);
 
 function page_title(string $t): string
 {
-    return $t . ' | ' . setting('name');
+    // Google corta los títulos de más de ~60 caracteres: la marca solo se añade si cabe
+    $full = $t . ' | ' . setting('name');
+    return mb_strlen($full) <= 62 ? $full : $t;
+}
+
+/** Meta descripción de 120–160 caracteres: completa las cortas y recorta las largas por palabra. */
+function meta_text(string $text, string $tail = ''): string
+{
+    $text = trim(preg_replace('/\s+/', ' ', strip_tags($text)));
+    if ($tail !== '' && mb_strlen($text) < 120) {
+        $text = rtrim($text, ' .') . '. ' . $tail;
+    }
+    if (mb_strlen($text) > 160) {
+        $text = mb_substr($text, 0, 158);
+        $text = preg_replace('/\s+\S*$/u', '', $text) . '…';
+    }
+    return $text;
 }
 
 function crumbs_ld(array $items): array
@@ -67,8 +83,11 @@ function site_home(): never
 
 function site_contact(): never
 {
-    csrf_check();
     $back = url('/') . '#contacto';
+    if (!form_token_valid()) {
+        flash('error', 'No se pudo enviar el formulario. Recarga la página e inténtalo de nuevo.');
+        redirect($back);
+    }
     // Campo trampa para bots: si viene lleno, se ignora en silencio
     if (!empty($_POST['website'])) {
         flash('ok', '¡Gracias! Te responderé pronto.');
@@ -133,7 +152,7 @@ function site_service(string $slug): never
     }
     page('service', [
         'title'       => page_title($s['title']),
-        'description' => $s['short'],
+        'description' => meta_text($s['short'], 'Para empresas en Santo Domingo y toda República Dominicana. Cotiza tu proyecto con ' . setting('name') . '.'),
         'ogImage'     => $s['image'],
         's'           => $s,
         'services'    => all_services(),
@@ -145,7 +164,7 @@ function site_projects(): never
 {
     page('projects', [
         'title'       => page_title('Portafolio de proyectos'),
-        'description' => 'Proyectos de desarrollo web, apps móviles, e-commerce e infraestructura realizados por ' . setting('name') . '.',
+        'description' => 'Proyectos de desarrollo web, apps móviles, tiendas en línea y sistemas a medida realizados por ' . setting('name') . ' para empresas en República Dominicana.',
         'projects'    => rows('SELECT p.*, c.name AS client_name FROM projects p LEFT JOIN clients c ON c.id = p.client_id WHERE p.active = 1 ORDER BY p.sort, p.id DESC'),
         'jsonld'      => [crumbs_ld([['Portafolio', 'portafolio']])],
     ]);
@@ -159,7 +178,7 @@ function site_project(string $slug): never
     }
     page('project', [
         'title'       => page_title($p['title']),
-        'description' => $p['summary'] ?: excerpt($p['body'], 155),
+        'description' => meta_text($p['summary'] ?: excerpt($p['body'], 155), 'Caso del portafolio de ' . setting('name') . ', programador web y de apps en República Dominicana.'),
         'ogImage'     => $p['image'],
         'p'           => $p,
         'more'        => rows('SELECT * FROM projects WHERE active = 1 AND id <> ? ORDER BY sort, id DESC LIMIT 3', [$p['id']]),
@@ -174,7 +193,7 @@ function site_blog(): never
 {
     page('blog', [
         'title'       => page_title('Blog de desarrollo web y tecnología'),
-        'description' => 'Artículos sobre desarrollo web, aplicaciones móviles, sistemas CRM y ERP, servidores y buenas prácticas para empresas.',
+        'description' => 'Guías y artículos sobre desarrollo web, aplicaciones móviles, sistemas CRM y ERP, tiendas en línea, servidores y SEO para empresas en República Dominicana.',
         'posts'       => rows('SELECT * FROM posts WHERE active = 1 AND published_at <= ? ORDER BY published_at DESC, id DESC', [date('Y-m-d')]),
         'jsonld'      => [crumbs_ld([['Blog', 'blog']])],
     ]);
@@ -188,13 +207,13 @@ function site_post(string $slug): never
     }
     page('post', [
         'title'       => page_title($p['title']),
-        'description' => $p['excerpt'] ?: excerpt($p['body'], 155),
+        'description' => meta_text($p['excerpt'] ?: excerpt($p['body'], 155), 'Guía práctica de ' . setting('name') . '.'),
         'ogImage'     => $p['image'],
         'ogType'      => 'article',
         'p'           => $p,
         'more'        => rows('SELECT * FROM posts WHERE active = 1 AND id <> ? AND published_at <= ? ORDER BY published_at DESC LIMIT 3', [$p['id'], date('Y-m-d')]),
         'jsonld'      => [
-            ['@type' => 'BlogPosting', 'headline' => $p['title'], 'description' => $p['excerpt'], 'datePublished' => $p['published_at'], 'dateModified' => $p['published_at'], 'inLanguage' => 'es-DO', 'mainEntityOfPage' => site_url('blog/' . $p['slug']), 'author' => ['@type' => 'Person', 'name' => setting('full_name'), 'url' => site_url('/')]] + ($p['image'] ? ['image' => upload_abs($p['image'])] : []),
+            ['@type' => 'BlogPosting', 'headline' => $p['title'], 'description' => $p['excerpt'], 'datePublished' => $p['published_at'], 'dateModified' => $p['published_at'], 'inLanguage' => 'es-DO', 'mainEntityOfPage' => site_url('blog/' . $p['slug']), 'author' => ['@type' => 'Person', '@id' => site_url('/') . '#persona', 'name' => setting('full_name'), 'url' => site_url('/'), 'jobTitle' => setting('role'), 'sameAs' => array_values(array_filter([setting('github'), setting('linkedin')]))], 'publisher' => ['@id' => site_url('/') . '#persona']] + ($p['image'] ? ['image' => upload_abs($p['image'])] : []),
             crumbs_ld([['Blog', 'blog'], [$p['title'], 'blog/' . $p['slug']]]),
         ],
     ]);
@@ -218,6 +237,29 @@ function site_sitemap(): never
         echo '  <url><loc>' . e(site_url($path)) . '</loc><lastmod>' . e($mod) . '</lastmod><priority>' . $prio . "</priority></url>\n";
     }
     echo '</urlset>';
+    exit;
+}
+
+/** /llms.txt: mapa del sitio en texto para asistentes de IA (propuesta comunitaria; no afecta a Google). */
+function site_llms(): never
+{
+    header('Content-Type: text/plain; charset=UTF-8');
+    $o = '# ' . setting('full_name') . ' (' . setting('name') . ")\n\n";
+    $o .= '> ' . setting('role') . ' en Santo Domingo, República Dominicana. ' . meta_text(setting('meta_description')) . "\n\n";
+    $o .= '- Sitio: ' . site_url('/') . "\n- Correo: " . setting('email') . "\n- Teléfono / WhatsApp: " . setting('phone') . "\n\n";
+    $o .= "## Servicios\n\n";
+    foreach (all_services() as $s) {
+        $o .= '- [' . $s['title'] . '](' . site_url('servicios/' . $s['slug']) . '): ' . $s['short'] . "\n";
+    }
+    $o .= "\n## Portafolio\n\n";
+    foreach (rows('SELECT title, slug, summary FROM projects WHERE active = 1 ORDER BY sort, id DESC') as $p) {
+        $o .= '- [' . $p['title'] . '](' . site_url('portafolio/' . $p['slug']) . ')' . ($p['summary'] ? ': ' . $p['summary'] : '') . "\n";
+    }
+    $o .= "\n## Blog\n\n";
+    foreach (rows('SELECT title, slug, excerpt FROM posts WHERE active = 1 AND published_at <= ? ORDER BY published_at DESC, id DESC', [date('Y-m-d')]) as $p) {
+        $o .= '- [' . $p['title'] . '](' . site_url('blog/' . $p['slug']) . ')' . ($p['excerpt'] ? ': ' . $p['excerpt'] : '') . "\n";
+    }
+    echo $o;
     exit;
 }
 

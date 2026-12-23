@@ -546,3 +546,15 @@ html.js [data-reveal="spin-in"]:not(.is-visible) .ring { transform: rotate(-90de
   .main-nav .nav-sub a { padding: 8px 12px; }
   .nav-sub strong { font-weight: 500; font-size: 14px; color: var(--muted); }
 }
+
+/* Introducción de las páginas de listado (servicios, portafolio, blog) */
+.listing-intro { max-width: 860px; margin: 0 0 48px; }
+.listing-intro p { color: var(--muted); margin: 0 0 14px; }
+.listing-intro .lead { font-size: 1.12rem; color: var(--text); max-width: none; }
+.listing-intro a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Autor del artículo (E-E-A-T) */
+.author-box { display: flex; gap: 18px; align-items: center; margin: 40px 0 20px; padding: 22px 24px; }
+.author-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: top; background: linear-gradient(180deg, var(--mint), var(--lime)); flex: none; }
+.author-name { font-weight: 700; margin: 0 0 4px; }
+.author-box .muted { margin: 0; }

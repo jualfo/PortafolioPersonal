@@ -32,7 +32,18 @@ session_set_cookie_params([
     'httponly' => true,
     'samesite' => 'Lax',
 ]);
-session_start();
+// La sesión se abre solo cuando hace falta (panel, formulario enviado, avisos).
+// Así las páginas públicas no llevan "Cache-Control: no-store" y el navegador puede
+// guardarlas en caché y usar la caché de ida y vuelta (mejora la velocidad y las Core Web Vitals).
+function session_boot(): void
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+}
+if (isset($_COOKIE[session_name()])) {
+    session_boot();
+}
 
 require APP . '/db.php';
 require APP . '/helpers.php';

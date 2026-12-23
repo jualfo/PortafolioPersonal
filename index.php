@@ -10,6 +10,16 @@ if (in_array($reqHost, ['julio.famjimenez.tech', 'www.' . PRIMARY_HOST], true)) 
 }
 
 require __DIR__ . '/app/bootstrap.php';
+
+// Cabeceras de seguridad (confianza del sitio; HSTS solo por HTTPS)
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('X-Frame-Options: SAMEORIGIN');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()');
+if ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')) {
+    header('Strict-Transport-Security: max-age=31536000');
+}
+header_remove('X-Powered-By');
 try {
     ensure_schema();
 } catch (PDOException $e) {
@@ -45,6 +55,7 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 // Panel admin: solo existe en la ruta secreta de config.php
 $adminSlug = (string)cfg('admin_slug', '');
 if ($adminSlug !== '' && strlen($adminSlug) >= 8 && ($seg[0] ?? '') === $adminSlug) {
+    session_boot();
     require APP . '/admin.php';
     admin_dispatch(array_slice($seg, 1), $method);
     exit;
@@ -59,6 +70,8 @@ switch (true) {
         site_sitemap();
     case $seg === ['robots.txt']:
         site_robots();
+    case $seg === ['llms.txt']:
+        site_llms();
     case $seg === ['contacto'] && $method === 'POST':
         site_contact();
     case $seg === ['servicios']:

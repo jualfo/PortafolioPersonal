@@ -223,6 +223,7 @@ function redirect(string $to): never
 
 function csrf_token(): string
 {
+    session_boot();
     if (empty($_SESSION['csrf'])) {
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
     }
@@ -245,14 +246,56 @@ function csrf_check(): void
 
 function flash(string $type, string $msg): void
 {
+    session_boot();
     $_SESSION['flash'][] = ['type' => $type, 'msg' => $msg];
 }
 
 function flashes(): array
 {
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        return [];
+    }
     $f = $_SESSION['flash'] ?? [];
     unset($_SESSION['flash']);
+    // Si la sesión quedó vacía (visitante, no administrador), se cierra y se borra la cookie
+    if (!$_SESSION) {
+        $p = session_get_cookie_params();
+        setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => $p['path'], 'secure' => $p['secure'], 'httponly' => true, 'samesite' => 'Lax']);
+        session_destroy();
+    }
     return $f;
+}
+
+/** Clave secreta del sitio (se crea una vez y se guarda en la base de datos). */
+function app_secret(): string
+{
+    static $s = null;
+    if ($s === null) {
+        $s = (string)val("SELECT value FROM settings WHERE name = 'app_secret'");
+        if (strlen($s) < 32) {
+            $s = bin2hex(random_bytes(32));
+            q("DELETE FROM settings WHERE name = 'app_secret'");
+            q('INSERT INTO settings (name, value) VALUES (?, ?)', ['app_secret', $s]);
+        }
+    }
+    return $s;
+}
+
+/** Token firmado para formularios públicos: no necesita sesión. Válido 2 s – 24 h. */
+function form_token_field(): string
+{
+    $ts = (string)time();
+    return '<input type="hidden" name="_ft" value="' . $ts . '.' . hash_hmac('sha256', 'contacto|' . $ts, app_secret()) . '">';
+}
+
+function form_token_valid(): bool
+{
+    $t = $_POST['_ft'] ?? '';
+    if (!is_string($t) || !preg_match('/^(\d{9,11})\.([a-f0-9]{64})$/', $t, $m)) {
+        return false;
+    }
+    $age = time() - (int)$m[1];
+    return $age >= 2 && $age <= 86400 && hash_equals(hash_hmac('sha256', 'contacto|' . $m[1], app_secret()), $m[2]);
 }
 
 function slugify(string $text): string
@@ -504,6 +547,36 @@ function client_ip(): string
 }
 
 /** Servicios activos (menú y pie). */
+/** Ancho y alto reales de un archivo de uploads/ (PNG/JPG/WebP o SVG), o null. */
+function upload_dims(string $file): ?array
+{
+    static $memo = [];
+    $path = ROOT . '/uploads/' . basename($file);
+    if (isset($memo[$path])) {
+        return $memo[$path];
+    }
+    $dims = null;
+    if (is_file($path)) {
+        if (str_ends_with(strtolower($path), '.svg')) {
+            $head = (string)file_get_contents($path, false, null, 0, 4096);
+            if (preg_match('/viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/', $head, $m)) {
+                $dims = [(float)$m[1], (float)$m[2]];
+            }
+        } elseif ($s = @getimagesize($path)) {
+            $dims = [$s[0], $s[1]];
+        }
+    }
+    return $memo[$path] = ($dims && $dims[0] > 0 && $dims[1] > 0) ? $dims : null;
+}
+
+/** Atributos width/height para mostrar una imagen a cierta altura (evita saltos de diseño, CLS). */
+function dims_attr(string $file, int $height): string
+{
+    $d = upload_dims($file);
+    $w = $d ? (int)round($d[0] * $height / $d[1]) : $height * 3;
+    return 'width="' . $w . '" height="' . $height . '"';
+}
+
 function all_services(): array
 {
     static $s = null;
