@@ -344,52 +344,98 @@ function format_inline(string $s): string
 
 /**
  * Texto simple a HTML seguro, línea por línea.
- * "## " subtítulo, "### " sub-subtítulo, "- " lista, línea en blanco separa párrafos,
- * **negrita** y [texto del enlace](/ruta).
+ * "## " subtítulo, "### " sub-subtítulo, "- " lista, "1. " lista numerada, "> " cita,
+ * línea en blanco separa párrafos, **negrita**, [texto del enlace](/ruta) e imágenes
+ * de banco libres: ![texto alternativo](stock:ID "Pie de foto opcional").
  */
 function format_text(?string $text): string
 {
     $html = '';
     $para = [];
     $list = [];
+    $listTag = 'ul';
+    $quote = [];
     $flushPara = function () use (&$para, &$html) {
         if ($para) {
             $html .= '<p>' . implode('<br>', array_map('format_inline', $para)) . '</p>';
             $para = [];
         }
     };
-    $flushList = function () use (&$list, &$html) {
+    $flushList = function () use (&$list, &$html, &$listTag) {
         if ($list) {
-            $html .= '<ul>' . implode('', array_map(fn($l) => '<li>' . format_inline($l) . '</li>', $list)) . '</ul>';
+            $html .= "<{$listTag}>" . implode('', array_map(fn($l) => '<li>' . format_inline($l) . '</li>', $list)) . "</{$listTag}>";
             $list = [];
         }
+    };
+    $flushQuote = function () use (&$quote, &$html) {
+        if ($quote) {
+            $html .= '<blockquote><p>' . implode('<br>', array_map('format_inline', $quote)) . '</p></blockquote>';
+            $quote = [];
+        }
+    };
+    $flush = function () use ($flushPara, $flushList, $flushQuote) {
+        $flushPara();
+        $flushList();
+        $flushQuote();
     };
     foreach (preg_split('/\R/', trim((string)$text)) as $line) {
         $t = trim($line);
         if ($t === '') {
-            $flushPara();
-            $flushList();
+            $flush();
+        } elseif (preg_match('/^!\[([^\]]*)\]\(stock:([0-9]+-[0-9a-f]+)(?:\s+"([^"]*)")?\)$/u', $t, $m)) {
+            $flush();
+            $html .= content_figure($m[2], $m[1], $m[3] ?? '');
         } elseif (preg_match('/^(#{2,3})\s+(.+)$/u', $t, $m)) {
-            $flushPara();
-            $flushList();
+            $flush();
             $tag = strlen($m[1]) === 2 ? 'h2' : 'h3';
             $html .= "<{$tag}>" . format_inline($m[2]) . "</{$tag}>";
-        } elseif (preg_match('/^[-*]\s+(.+)$/u', $t, $m)) {
+        } elseif (preg_match('/^[-*]\s+(.+)$/u', $t, $m) || preg_match('/^\d+[.)]\s+(.+)$/u', $t, $m2)) {
             $flushPara();
-            $list[] = $m[1];
+            $flushQuote();
+            $tag = isset($m2) && $m2 ? 'ol' : 'ul';
+            if ($list && $tag !== $listTag) {
+                $flushList();
+            }
+            $listTag = $tag;
+            $list[] = ($m2 ?? null) ? $m2[1] : $m[1];
+            unset($m2);
+        } elseif (preg_match('/^>\s?(.*)$/u', $t, $m)) {
+            $flushPara();
+            $flushList();
+            $quote[] = $m[1];
         } else {
             $flushList();
+            $flushQuote();
             $para[] = $t;
         }
     }
-    $flushPara();
-    $flushList();
+    $flush();
     return $html;
+}
+
+/** Imagen de banco (Unsplash, uso libre) dentro de un artículo: WebP responsivo 16:9 con pie de foto. */
+function content_figure(string $id, string $alt, string $caption = ''): string
+{
+    $sizes = [];
+    foreach ([800, 1400] as $w) {
+        $u = stock_url($id, $w, (int)round($w * 9 / 16));
+        if ($u !== '') {
+            $sizes[$w] = $u;
+        }
+    }
+    if (!$sizes) {
+        return '';
+    }
+    $srcset = implode(', ', array_map(fn($w, $u) => $u . ' ' . $w . 'w', array_keys($sizes), $sizes));
+    $src = end($sizes);
+    return '<figure class="rich-figure"><img src="' . e($src) . '" srcset="' . e($srcset) . '" sizes="(max-width: 900px) 100vw, 860px" alt="' . e($alt) . '" width="1400" height="788" loading="lazy" decoding="async">'
+        . ($caption !== '' ? '<figcaption>' . format_inline($caption) . '</figcaption>' : '') . '</figure>';
 }
 
 function excerpt(?string $text, int $len = 150): string
 {
-    $t = preg_replace('/\[([^\]]+)\]\([^)]*\)/u', '$1', (string)$text);
+    $t = preg_replace('/^!\[[^\]]*\]\([^)]*\)$/mu', '', (string)$text);
+    $t = preg_replace('/\[([^\]]+)\]\([^)]*\)/u', '$1', $t);
     $t = trim(preg_replace('/\s+/', ' ', str_replace(['###', '##', '**', '- '], '', $t)));
     return mb_strlen($t) > $len ? mb_substr($t, 0, $len) . '…' : $t;
 }

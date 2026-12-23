@@ -34,6 +34,20 @@ try {
 require APP . '/logos.php';
 require APP . '/photo.php';
 require APP . '/mailer.php';
+require APP . '/autopost.php';
+// Artículos programados: se revisan después de enviar la respuesta, para no hacer esperar a la visita
+register_shutdown_function(function () {
+    if (function_exists('litespeed_finish_request')) {
+        litespeed_finish_request();
+    } elseif (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    }
+    try {
+        ensure_scheduled_posts();
+    } catch (Throwable $e) {
+        error_log('Artículos programados: ' . $e->getMessage());
+    }
+});
 try {
     ensure_client_logos();
 } catch (Throwable $e) {

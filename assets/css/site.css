@@ -599,3 +599,12 @@ html.js [data-reveal="spin-in"]:not(.is-visible) .ring { transform: rotate(-90de
 
 @media (max-width: 640px) { .header-row { gap: 10px; } .header-cita { width: 46px; height: 46px; min-height: 46px; padding: 0; border-radius: 12px; } .header-cita span { display: none; } }
 @media (max-width: 370px) { .site-header .lockup { height: auto; width: calc(100vw - 150px); } .site-header .logo { min-width: 0; flex: 1 1 auto; } }
+
+/* Imágenes y citas dentro de los artículos */
+.rich-figure { margin: 34px 0; }
+.rich-figure img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; background: var(--card); }
+.rich-figure figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); text-align: center; }
+.rich blockquote { margin: 28px 0; padding: 18px 22px; border-left: 3px solid var(--mint); background: rgba(107,253,217,.06); border-radius: 0 14px 14px 0; }
+.rich blockquote p { margin: 0; font-size: 1.08rem; }
+.rich ol { padding-left: 22px; }
+.rich ol li { margin-bottom: 8px; }
