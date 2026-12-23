@@ -88,7 +88,10 @@ $wa = preg_replace('/\D/', '', setting('whatsapp'));
       <?php endforeach; ?>
       <a class="btn nav-cv" href="<?= e($ctaHref) ?>"><?= e($ctaText) ?></a>
     </nav>
-    <a class="btn header-cv" href="<?= e($ctaHref) ?>"><?= e($ctaText) ?></a>
+    <div class="header-actions">
+      <a class="btn btn-line header-cita" href="<?= e($h) ?>#agendar" aria-label="Agendar una cita"><?= icon('calendar', 18) ?><span>Cita</span></a>
+      <a class="btn header-cv" href="<?= e($ctaHref) ?>"><?= e($ctaText) ?></a>
+    </div>
     <button class="menu-btn" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú"><?= icon('menu', 22) ?></button>
   </div>
 </header>
