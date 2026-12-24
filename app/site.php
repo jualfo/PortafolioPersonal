@@ -33,7 +33,7 @@ function crumbs_ld(array $items): array
 
 function person_ld(): array
 {
-    $same = array_values(array_filter([setting('linkedin'), setting('github'), setting('instagram'), setting('facebook')]));
+    $same = array_values(array_filter([setting('linkedin'), setting('github'), setting('instagram'), setting('facebook'), setting('tiktok')]));
     $p = [
         '@type'       => 'Person',
         '@id'         => site_url('/') . '#persona',
@@ -213,7 +213,7 @@ function site_post(string $slug): never
         'p'           => $p,
         'more'        => rows('SELECT * FROM posts WHERE active = 1 AND id <> ? AND published_at <= ? ORDER BY published_at DESC LIMIT 3', [$p['id'], date('Y-m-d')]),
         'jsonld'      => [
-            ['@type' => 'BlogPosting', 'headline' => $p['title'], 'description' => $p['excerpt'], 'datePublished' => $p['published_at'], 'dateModified' => $p['published_at'], 'inLanguage' => 'es-DO', 'mainEntityOfPage' => site_url('blog/' . $p['slug']), 'author' => ['@type' => 'Person', '@id' => site_url('/') . '#persona', 'name' => setting('full_name'), 'url' => site_url('/'), 'jobTitle' => setting('role'), 'sameAs' => array_values(array_filter([setting('linkedin'), setting('github'), setting('instagram'), setting('facebook')]))], 'publisher' => ['@id' => site_url('/') . '#persona']] + ($p['image'] ? ['image' => upload_abs($p['image'])] : []),
+            ['@type' => 'BlogPosting', 'headline' => $p['title'], 'description' => $p['excerpt'], 'datePublished' => $p['published_at'], 'dateModified' => $p['published_at'], 'inLanguage' => 'es-DO', 'mainEntityOfPage' => site_url('blog/' . $p['slug']), 'author' => ['@type' => 'Person', '@id' => site_url('/') . '#persona', 'name' => setting('full_name'), 'url' => site_url('/'), 'jobTitle' => setting('role'), 'sameAs' => array_values(array_filter([setting('linkedin'), setting('github'), setting('instagram'), setting('facebook'), setting('tiktok')]))], 'publisher' => ['@id' => site_url('/') . '#persona']] + ($p['image'] ? ['image' => upload_abs($p['image'])] : []),
             crumbs_ld([['Blog', 'blog'], [$p['title'], 'blog/' . $p['slug']]]),
         ],
     ]);

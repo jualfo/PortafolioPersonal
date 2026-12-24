@@ -469,6 +469,7 @@ function settings_fields(): array
             ['github', 'GitHub', 'text', ''],
             ['instagram', 'Instagram', 'text', ''],
             ['facebook', 'Facebook', 'text', ''],
+            ['tiktok', 'TikTok', 'text', ''],
         ]],
         ['Avisos por correo', [
             ['notify_email', 'Correo que recibe los mensajes del formulario', 'text', 'Vacío usa el correo de contacto de arriba.'],
@@ -530,7 +531,7 @@ function admin_settings(string $method): void
                         $errors[] = 'El correo para los avisos no es válido.';
                         continue;
                     }
-                    if (in_array($name, ['linkedin', 'github', 'instagram', 'facebook', 'cv_url'], true) && $v !== '' && !preg_match('#^(https?://|/)#i', $v)) {
+                    if (in_array($name, ['linkedin', 'github', 'instagram', 'facebook', 'tiktok', 'cv_url'], true) && $v !== '' && !preg_match('#^(https?://|/)#i', $v)) {
                         $v = 'https://' . $v;
                     }
                     if ($name === 'email' && $v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) {

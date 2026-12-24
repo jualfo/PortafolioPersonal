@@ -22,7 +22,7 @@ $ogImg = !empty($ogImage) ? upload_abs($ogImage) : upload_abs('stock:14980501080
 $cvUrl = setting('cv_url');
 $ctaHref = $cvUrl !== '' ? $cvUrl : $h . '#contacto';
 $ctaText = $cvUrl !== '' ? 'Descargar CV' : 'Hablemos';
-$socials = array_filter(['linkedin' => setting('linkedin'), 'github' => setting('github'), 'instagram' => setting('instagram'), 'facebook' => setting('facebook')]);
+$socials = array_filter(['linkedin' => setting('linkedin'), 'github' => setting('github'), 'instagram' => setting('instagram'), 'facebook' => setting('facebook'), 'tiktok' => setting('tiktok')]);
 $wa = preg_replace('/\D/', '', setting('whatsapp'));
 ?><!doctype html>
 <html lang="es-DO">
@@ -116,7 +116,7 @@ $wa = preg_replace('/\D/', '', setting('whatsapp'));
         <?php if ($socials): ?>
         <div class="socials">
           <?php foreach ($socials as $net => $link): ?>
-            <a href="<?= e($link) ?>" aria-label="<?= e(ucfirst($net)) ?> de <?= e($siteName) ?>" target="_blank" rel="noopener me"><?= icon($net, 18) ?></a>
+            <a href="<?= e($link) ?>" aria-label="<?= e(['linkedin' => 'LinkedIn', 'github' => 'GitHub', 'tiktok' => 'TikTok'][$net] ?? ucfirst($net)) ?> de <?= e($siteName) ?>" target="_blank" rel="noopener me"><?= icon($net, 18) ?></a>
           <?php endforeach; ?>
         </div>
         <?php endif; ?>
